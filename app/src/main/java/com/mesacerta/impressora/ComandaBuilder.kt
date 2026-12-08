@@ -1,6 +1,7 @@
 package com.mesacerta.impressora
 
 import java.io.ByteArrayOutputStream
+import java.text.Normalizer
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -15,7 +16,11 @@ object ComandaBuilder {
 
     private const val ESC = 0x1B
     private const val GS = 0x1D
+    private const val FS = 0x1C
     private const val LARGURA = 32 // caracteres por linha (Bematech fonte A, ESC/POS)
+
+    // Código da tabela PC850 no comando ESC t (é o 2 em praticamente toda térmica ESC/POS).
+    private const val TABELA_PC850 = 2
 
     // Linhas em branco extras entre uma via e outra (~2cm a mais de espaço,
     // pra facilitar destacar as vias na mão).
@@ -29,8 +34,7 @@ object ComandaBuilder {
         val out = ByteArrayOutputStream()
 
         // Reset da impressora — só uma vez, no início de tudo
-        out.write(byteArrayOf(ESC.toByte(), '@'.code.toByte()))
-        out.write(byteArrayOf(ESC.toByte(), '3'.code.toByte(), 45))
+        iniciarImpressora(out)
 
         if (pedido.imprimirDuasVias) {
             escreverViaCozinha(out, pedido)
@@ -62,8 +66,7 @@ object ComandaBuilder {
      */
     fun montarResumoComanda(comanda: ComandaCompleta): ByteArray {
         val out = ByteArrayOutputStream()
-        out.write(byteArrayOf(ESC.toByte(), '@'.code.toByte()))
-        out.write(byteArrayOf(ESC.toByte(), '3'.code.toByte(), 45))
+        iniciarImpressora(out)
 
         out.write(byteArrayOf(ESC.toByte(), 'a'.code.toByte(), 1))
         out.write(byteArrayOf(GS.toByte(), '!'.code.toByte(), 0x11))
@@ -532,12 +535,125 @@ object ComandaBuilder {
     }
 
     /**
-     * Escreve uma linha, convertendo acentos para ISO-8859-1 (o que a térmica entende).
+     * Começo de toda impressão: reset, espaçamento entre linhas, sai do modo de
+     * letras chinesas e escolhe a tabela PC850 (a que tem os acentos do português).
+     *
+     * Muitas térmicas chinesas (ex.: a ASAWAKA de 80 mm) ligam no modo chinês: aí cada
+     * "ç", "í" ou "ã" vira um ideograma e ainda come a letra seguinte ("Açaí" saía
+     * "A" + um ideograma). O FS . desliga esse modo; quem não tem modo chinês ignora.
+     */
+    private fun iniciarImpressora(out: ByteArrayOutputStream) {
+        out.write(byteArrayOf(ESC.toByte(), '@'.code.toByte()))
+        out.write(byteArrayOf(FS.toByte(), '.'.code.toByte()))
+        out.write(byteArrayOf(ESC.toByte(), 't'.code.toByte(), TABELA_PC850.toByte()))
+        out.write(byteArrayOf(ESC.toByte(), '3'.code.toByte(), 45))
+    }
+
+    /**
+     * Escreve uma linha. Linha maior que a largura do papel é quebrada entre palavras
+     * (antes a impressora cortava no meio: "Farof" / "a"), e o texto vai na tabela PC850.
      */
     private fun escreverLinha(out: ByteArrayOutputStream, texto: String) {
         for (linha in texto.split("\n")) {
-            out.write(linha.toByteArray(Charsets.ISO_8859_1))
-            out.write('\n'.code)
+            for (pedaco in quebrarEmLinhas(linha)) {
+                out.write(paraPc850(pedaco))
+                out.write('\n'.code)
+            }
         }
+    }
+
+    /**
+     * Quebra o texto em linhas de até [LARGURA] caracteres, sem cortar palavra.
+     * As linhas de continuação ficam recuadas (o recuo original + 2 espaços).
+     * Palavra maior que a linha inteira é cortada, que não tem outro jeito.
+     */
+    private fun quebrarEmLinhas(linha: String): List<String> {
+        val semFim = linha.trimEnd()
+        if (semFim.length <= LARGURA) return listOf(semFim)
+
+        val recuoOriginal = semFim.takeWhile { it == ' ' }
+        val recuoContinuacao = (recuoOriginal + "  ").take(LARGURA / 2)
+        val palavras = semFim.trimStart().split(' ').filter { it.isNotEmpty() }
+
+        val linhas = mutableListOf<String>()
+        var atual = StringBuilder(recuoOriginal)
+        var temPalavra = false
+        for (palavraOriginal in palavras) {
+            var palavra = palavraOriginal
+            while (true) {
+                val separador = if (temPalavra) " " else ""
+                if (atual.length + separador.length + palavra.length <= LARGURA) {
+                    atual.append(separador).append(palavra)
+                    temPalavra = true
+                    break
+                }
+                if (temPalavra) {
+                    linhas.add(atual.toString())
+                    atual = StringBuilder(recuoContinuacao)
+                    temPalavra = false
+                    continue
+                }
+                // Palavra sozinha não cabe: corta no limite da linha.
+                val cabe = (LARGURA - atual.length).coerceAtLeast(1)
+                atual.append(palavra.take(cabe))
+                linhas.add(atual.toString())
+                atual = StringBuilder(recuoContinuacao)
+                palavra = palavra.drop(cabe)
+                if (palavra.isEmpty()) break
+            }
+        }
+        if (temPalavra) linhas.add(atual.toString())
+        return linhas
+    }
+
+    // Letras com acento (e alguns símbolos) na tabela PC850, conferida com a tabela oficial.
+    private val PC850: Map<Char, Int> = mapOf(
+        'Ç' to 0x80, 'ü' to 0x81, 'é' to 0x82, 'â' to 0x83, 'ä' to 0x84, 'à' to 0x85, 'å' to 0x86, 'ç' to 0x87,
+        'ê' to 0x88, 'ë' to 0x89, 'è' to 0x8A, 'ï' to 0x8B, 'î' to 0x8C, 'ì' to 0x8D, 'Ä' to 0x8E, 'Å' to 0x8F,
+        'É' to 0x90, 'æ' to 0x91, 'Æ' to 0x92, 'ô' to 0x93, 'ö' to 0x94, 'ò' to 0x95, 'û' to 0x96, 'ù' to 0x97,
+        'ÿ' to 0x98, 'Ö' to 0x99, 'Ü' to 0x9A, 'ø' to 0x9B, 'Ø' to 0x9D, 'á' to 0xA0, 'í' to 0xA1, 'ó' to 0xA2,
+        'ú' to 0xA3, 'ñ' to 0xA4, 'Ñ' to 0xA5, 'ª' to 0xA6, 'º' to 0xA7, 'Á' to 0xB5, 'Â' to 0xB6, 'À' to 0xB7,
+        'Ã' to 0xC7, 'ã' to 0xC6, 'Ê' to 0xD2, 'Ë' to 0xD3, 'È' to 0xD4, 'Í' to 0xD6, 'Î' to 0xD7, 'Ï' to 0xD8,
+        'Ì' to 0xDE, 'Ó' to 0xE0, 'ß' to 0xE1, 'Ô' to 0xE2, 'Ò' to 0xE3, 'õ' to 0xE4, 'Õ' to 0xE5, 'Ú' to 0xE9,
+        'Û' to 0xEA, 'Ù' to 0xEB, 'ý' to 0xEC, 'Ý' to 0xED, '°' to 0xF8, '½' to 0xAB, '¼' to 0xAC, '¿' to 0xA8,
+        '¡' to 0xAD, '«' to 0xAE, '»' to 0xAF, '£' to 0x9C, '©' to 0xB8, '®' to 0xA9, '±' to 0xF1, '·' to 0xFA,
+        '²' to 0xFD, '³' to 0xFC, '¹' to 0xFB, '§' to 0xF5, 'µ' to 0xE6
+    )
+
+    // Pontuação "bonita" que a térmica não tem: troca pelo equivalente simples.
+    private val TROCAS: Map<Char, String> = mapOf(
+        '“' to "\"", '”' to "\"", '„' to "\"", '‘' to "'", '’' to "'", '‚' to "'",
+        '–' to "-", '—' to "-", '−' to "-", '…' to "...", '•' to "*", '×' to "x",
+        ' ' to " ", '\t' to " "
+    )
+
+    /**
+     * Converte o texto para a tabela PC850. Letra que não está na tabela perde o
+     * acento (ex.: "ŝ" vira "s"); emoji e outros símbolos são deixados de fora.
+     */
+    private fun paraPc850(texto: String): ByteArray {
+        val saida = ByteArrayOutputStream()
+        var i = 0
+        while (i < texto.length) {
+            val c = texto[i]
+            i++
+            if (Character.isHighSurrogate(c)) {
+                // Emoji e afins (ocupam 2 posições): a térmica não tem, pula.
+                if (i < texto.length && Character.isLowSurrogate(texto[i])) i++
+                continue
+            }
+            val codigo = c.code
+            when {
+                codigo in 0x20..0x7E -> saida.write(codigo)
+                PC850[c] != null -> saida.write(PC850.getValue(c))
+                TROCAS[c] != null -> saida.write(TROCAS.getValue(c).toByteArray(Charsets.US_ASCII))
+                else -> {
+                    val semAcento = Normalizer.normalize(c.toString(), Normalizer.Form.NFD)
+                        .filter { it.code in 0x20..0x7E }
+                    if (semAcento.isNotEmpty()) saida.write(semAcento.toByteArray(Charsets.US_ASCII))
+                }
+            }
+        }
+        return saida.toByteArray()
     }
 }
