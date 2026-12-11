@@ -22,6 +22,25 @@ object ComandaBuilder {
     // Código da tabela PC850 no comando ESC t (é o 2 em praticamente toda térmica ESC/POS).
     private const val TABELA_PC850 = 2
 
+    // Letra grande (papel de 80 mm): todo o texto sai com o dobro da largura e da altura,
+    // e o título com o triplo. Vem ligada; dá pra desligar na tela do app (papel de 58 mm).
+    @Volatile
+    var letraGrande: Boolean = true
+
+    // Colunas da letra normal (1x) no papel de 80 mm. Conta 42 e não 48 pra caber também
+    // nas térmicas de 80 mm com área de impressão menor (512 pontos por linha).
+    private const val COLUNAS_80MM = 42
+
+    // Tamanhos de letra "do desenho" da comanda; a função tamanho() traduz pro modo atual.
+    private const val NORMAL = 0
+    private const val DETALHE = 1
+    private const val TITULO = 2
+
+    /** Bytes da impressão + quantas colunas cabem com o tamanho de letra em uso. */
+    class Saida(val grande: Boolean) : ByteArrayOutputStream() {
+        var colunas: Int = if (grande) COLUNAS_80MM / 2 else LARGURA
+    }
+
     // Linhas em branco extras entre uma via e outra (~2cm a mais de espaço,
     // pra facilitar destacar as vias na mão).
     private const val LINHAS_ENTRE_VIAS = 6
@@ -31,7 +50,7 @@ object ComandaBuilder {
      * numa única chamada.
      */
     fun montarComanda(pedido: Pedido): ByteArray {
-        val out = ByteArrayOutputStream()
+        val out = Saida(letraGrande)
 
         // Reset da impressora — só uma vez, no início de tudo
         iniciarImpressora(out)
@@ -65,13 +84,13 @@ object ComandaBuilder {
      * automática de cada pedido, é o extrato acumulado inteiro).
      */
     fun montarResumoComanda(comanda: ComandaCompleta): ByteArray {
-        val out = ByteArrayOutputStream()
+        val out = Saida(letraGrande)
         iniciarImpressora(out)
 
         out.write(byteArrayOf(ESC.toByte(), 'a'.code.toByte(), 1))
-        out.write(byteArrayOf(GS.toByte(), '!'.code.toByte(), 0x11))
+        tamanho(out, TITULO)
         escreverLinha(out, comanda.entrega?.titulo() ?: "MESA ${comanda.mesaNumero}")
-        out.write(byteArrayOf(GS.toByte(), '!'.code.toByte(), 0x00))
+        tamanho(out, NORMAL)
         out.write(byteArrayOf(ESC.toByte(), 'E'.code.toByte(), 1))
         escreverLinha(out, "COMANDA COMPLETA")
         out.write(byteArrayOf(ESC.toByte(), 'E'.code.toByte(), 0))
@@ -83,7 +102,7 @@ object ComandaBuilder {
         if (comanda.telefoneCliente.isNotBlank()) {
             escreverLinha(out, "Tel: ${comanda.telefoneCliente}")
         }
-        escreverLinha(out, "-".repeat(LARGURA))
+        escreverLinha(out, "-".repeat(out.colunas))
 
         var totalGeral = 0.0
         for (pedido in comanda.pedidos) {
@@ -92,21 +111,21 @@ object ComandaBuilder {
             escreverLinha(out, "")
         }
 
-        escreverLinha(out, "-".repeat(LARGURA))
+        escreverLinha(out, "-".repeat(out.colunas))
         val entrega = comanda.entrega
         if (entrega != null && entrega.taxaEntrega > 0 && comanda.pedidos.isNotEmpty()) {
-            escreverLinha(out, montarLinhaComPrecoAlinhado("Subtotal", formatarPreco(totalGeral)))
-            escreverLinha(out, montarLinhaComPrecoAlinhado("Taxa de entrega", formatarPreco(entrega.taxaEntrega)))
+            escreverLinha(out, montarLinhaComPrecoAlinhado(out, "Subtotal", formatarPreco(totalGeral)))
+            escreverLinha(out, montarLinhaComPrecoAlinhado(out, "Taxa de entrega", formatarPreco(entrega.taxaEntrega)))
             totalGeral += entrega.taxaEntrega
         }
         out.write(byteArrayOf(ESC.toByte(), 'E'.code.toByte(), 1))
-        escreverLinha(out, montarLinhaComPrecoAlinhado("TOTAL GERAL", formatarPreco(totalGeral)))
+        escreverLinha(out, montarLinhaComPrecoAlinhado(out, "TOTAL GERAL", formatarPreco(totalGeral)))
         out.write(byteArrayOf(ESC.toByte(), 'E'.code.toByte(), 0))
         if (entrega != null) {
-            escreverLinha(out, "-".repeat(LARGURA))
+            escreverLinha(out, "-".repeat(out.colunas))
             escreverDadosEntrega(out, entrega, totalGeral)
         }
-        escreverLinha(out, "-".repeat(LARGURA))
+        escreverLinha(out, "-".repeat(out.colunas))
         escreverLinha(out, horarioAgora())
 
         out.write("\n\n\n".toByteArray(Charsets.ISO_8859_1))
@@ -129,11 +148,11 @@ object ComandaBuilder {
      * Via da cozinha: itens e observações, sem preço — é só pra saber o que fazer.
      * Também sai o nome e telefone do cliente, pra não ter dúvida de quem é.
      */
-    private fun escreverViaCozinha(out: ByteArrayOutputStream, pedido: Pedido) {
+    private fun escreverViaCozinha(out: Saida, pedido: Pedido) {
         out.write(byteArrayOf(ESC.toByte(), 'a'.code.toByte(), 1))
-        out.write(byteArrayOf(GS.toByte(), '!'.code.toByte(), 0x11))
+        tamanho(out, TITULO)
         escreverLinha(out, pedido.entrega?.titulo() ?: "MESA ${pedido.mesaNumero}")
-        out.write(byteArrayOf(GS.toByte(), '!'.code.toByte(), 0x00))
+        tamanho(out, NORMAL)
         out.write(byteArrayOf(ESC.toByte(), 'E'.code.toByte(), 1))
         escreverLinha(out, "VIA COZINHA")
         out.write(byteArrayOf(ESC.toByte(), 'E'.code.toByte(), 0))
@@ -142,14 +161,14 @@ object ComandaBuilder {
         escreverDadosCliente(out, pedido)
         pedido.entrega?.let { entrega ->
             // Na cozinha sai o endereço também: é dali que o pedido sai pra entrega.
-            escreverLinha(out, "-".repeat(LARGURA))
+            escreverLinha(out, "-".repeat(out.colunas))
             escreverDadosEntrega(out, entrega, totalComTaxa(pedido))
         }
-        escreverLinha(out, "-".repeat(LARGURA))
+        escreverLinha(out, "-".repeat(out.colunas))
 
         escreverUnidadesCozinha(out, expandirUnidades(pedido.itens))
 
-        escreverLinha(out, "-".repeat(LARGURA))
+        escreverLinha(out, "-".repeat(out.colunas))
         escreverLinha(out, horarioAgora())
     }
 
@@ -157,34 +176,34 @@ object ComandaBuilder {
      * Via única do pedido de casa (quando o restaurante imprime só 1 via):
      * itens com adicionais e preços, total, endereço, pagamento e troco.
      */
-    private fun escreverViaUnicaCasa(out: ByteArrayOutputStream, pedido: Pedido) {
+    private fun escreverViaUnicaCasa(out: Saida, pedido: Pedido) {
         val entrega = pedido.entrega ?: return
         out.write(byteArrayOf(ESC.toByte(), 'a'.code.toByte(), 1))
-        out.write(byteArrayOf(GS.toByte(), '!'.code.toByte(), 0x11))
+        tamanho(out, TITULO)
         escreverLinha(out, entrega.titulo())
-        out.write(byteArrayOf(GS.toByte(), '!'.code.toByte(), 0x00))
+        tamanho(out, NORMAL)
         out.write(byteArrayOf(ESC.toByte(), 'E'.code.toByte(), 1))
         escreverLinha(out, "VIA ÚNICA")
         out.write(byteArrayOf(ESC.toByte(), 'E'.code.toByte(), 0))
 
         out.write(byteArrayOf(ESC.toByte(), 'a'.code.toByte(), 0))
         escreverDadosCliente(out, pedido)
-        escreverLinha(out, "-".repeat(LARGURA))
+        escreverLinha(out, "-".repeat(out.colunas))
 
         var total = escreverUnidadesComPreco(out, pedido.itens)
 
-        escreverLinha(out, "-".repeat(LARGURA))
+        escreverLinha(out, "-".repeat(out.colunas))
         if (entrega.taxaEntrega > 0) {
-            escreverLinha(out, montarLinhaComPrecoAlinhado("Subtotal", formatarPreco(total)))
-            escreverLinha(out, montarLinhaComPrecoAlinhado("Taxa de entrega", formatarPreco(entrega.taxaEntrega)))
+            escreverLinha(out, montarLinhaComPrecoAlinhado(out, "Subtotal", formatarPreco(total)))
+            escreverLinha(out, montarLinhaComPrecoAlinhado(out, "Taxa de entrega", formatarPreco(entrega.taxaEntrega)))
             total += entrega.taxaEntrega
         }
         out.write(byteArrayOf(ESC.toByte(), 'E'.code.toByte(), 1))
-        escreverLinha(out, montarLinhaComPrecoAlinhado("TOTAL", formatarPreco(total)))
+        escreverLinha(out, montarLinhaComPrecoAlinhado(out, "TOTAL", formatarPreco(total)))
         out.write(byteArrayOf(ESC.toByte(), 'E'.code.toByte(), 0))
-        escreverLinha(out, "-".repeat(LARGURA))
+        escreverLinha(out, "-".repeat(out.colunas))
         escreverDadosEntrega(out, entrega, total)
-        escreverLinha(out, "-".repeat(LARGURA))
+        escreverLinha(out, "-".repeat(out.colunas))
         escreverLinha(out, horarioAgora())
     }
 
@@ -194,7 +213,7 @@ object ComandaBuilder {
      * (pra cozinha ler de longe na via única).
      */
     private fun escreverItensComPreco(
-        out: ByteArrayOutputStream,
+        out: Saida,
         itens: List<ItemPedido>,
         comDetalhes: Boolean,
         destaque: Boolean
@@ -206,11 +225,11 @@ object ComandaBuilder {
             total += subtotal
             if (destaque) {
                 out.write(byteArrayOf(ESC.toByte(), 'E'.code.toByte(), 1))
-                out.write(byteArrayOf(GS.toByte(), '!'.code.toByte(), 0x01))
+                tamanho(out, DETALHE)
             }
-            escreverLinha(out, montarLinhaComPrecoAlinhado("${item.quantidade} ${item.nome}", formatarPreco(subtotal)))
+            escreverLinha(out, montarLinhaComPrecoAlinhado(out, "${item.quantidade} ${item.nome}", formatarPreco(subtotal)))
             if (destaque) {
-                out.write(byteArrayOf(GS.toByte(), '!'.code.toByte(), 0x00))
+                tamanho(out, NORMAL)
                 out.write(byteArrayOf(ESC.toByte(), 'E'.code.toByte(), 0))
             }
             for (adicional in grupo.adicionais) {
@@ -219,7 +238,7 @@ object ComandaBuilder {
                 tamanhoDetalhe(out, true)
                 escreverLinha(
                     out,
-                    montarLinhaComPrecoAlinhado("  ${textoAdicional(adicional)}", formatarPreco(subtotalAdicional))
+                    montarLinhaComPrecoAlinhado(out, "  ${textoAdicional(adicional)}", formatarPreco(subtotalAdicional))
                 )
                 tamanhoDetalhe(out, false)
             }
@@ -286,12 +305,12 @@ object ComandaBuilder {
         "+ ${adicional.nome}" + if (adicional.quantidade > 1) " (${adicional.quantidade} un)" else ""
 
     /** Via da cozinha: uma linha por lanche, com adicionais em negrito logo abaixo e o tamanho no fim. */
-    private fun escreverUnidadesCozinha(out: ByteArrayOutputStream, unidades: List<Unidade>) {
+    private fun escreverUnidadesCozinha(out: Saida, unidades: List<Unidade>) {
         for (unidade in unidades) {
             out.write(byteArrayOf(ESC.toByte(), 'E'.code.toByte(), 1))
-            out.write(byteArrayOf(GS.toByte(), '!'.code.toByte(), 0x01))
+            tamanho(out, DETALHE)
             escreverLinha(out, "1 ${unidade.nome}")
-            out.write(byteArrayOf(GS.toByte(), '!'.code.toByte(), 0x00))
+            tamanho(out, NORMAL)
             out.write(byteArrayOf(ESC.toByte(), 'E'.code.toByte(), 0))
 
             // Detalhes do lanche (SEM, variações, adicionais, obs, tamanho) em tamanho maior.
@@ -326,14 +345,14 @@ object ComandaBuilder {
      * Via única (pedido de casa): cada lanche com o preço dele, os adicionais com preço
      * logo abaixo e o tamanho por último. Devolve a soma de tudo (lanches + adicionais).
      */
-    private fun escreverUnidadesComPreco(out: ByteArrayOutputStream, itens: List<ItemPedido>): Double {
+    private fun escreverUnidadesComPreco(out: Saida, itens: List<ItemPedido>): Double {
         var total = 0.0
         for (unidade in expandirUnidades(itens)) {
             total += unidade.item.preco
             out.write(byteArrayOf(ESC.toByte(), 'E'.code.toByte(), 1))
-            out.write(byteArrayOf(GS.toByte(), '!'.code.toByte(), 0x01))
-            escreverLinha(out, montarLinhaComPrecoAlinhado("1 ${unidade.nome}", formatarPreco(unidade.item.preco)))
-            out.write(byteArrayOf(GS.toByte(), '!'.code.toByte(), 0x00))
+            tamanho(out, DETALHE)
+            escreverLinha(out, montarLinhaComPrecoAlinhado(out, "1 ${unidade.nome}", formatarPreco(unidade.item.preco)))
+            tamanho(out, NORMAL)
             out.write(byteArrayOf(ESC.toByte(), 'E'.code.toByte(), 0))
 
             // Detalhes do lanche em tamanho maior, como na via da cozinha.
@@ -346,7 +365,7 @@ object ComandaBuilder {
                 total += subtotal
                 escreverLinha(
                     out,
-                    montarLinhaComPrecoAlinhado("  ${textoAdicionalUnidade(adicional)}", formatarPreco(subtotal))
+                    montarLinhaComPrecoAlinhado(out, "  ${textoAdicionalUnidade(adicional)}", formatarPreco(subtotal))
                 )
             }
             if (unidade.item.observacao.isNotBlank()) {
@@ -424,36 +443,36 @@ object ComandaBuilder {
      * Via do caixa: itens com preço de cada um, mais o total do pedido — pra cobrança.
      * Também sai o nome e telefone do cliente.
      */
-    private fun escreverViaCaixa(out: ByteArrayOutputStream, pedido: Pedido) {
+    private fun escreverViaCaixa(out: Saida, pedido: Pedido) {
         out.write(byteArrayOf(ESC.toByte(), 'a'.code.toByte(), 1))
-        out.write(byteArrayOf(GS.toByte(), '!'.code.toByte(), 0x11))
+        tamanho(out, TITULO)
         escreverLinha(out, pedido.entrega?.titulo() ?: "MESA ${pedido.mesaNumero}")
-        out.write(byteArrayOf(GS.toByte(), '!'.code.toByte(), 0x00))
+        tamanho(out, NORMAL)
         out.write(byteArrayOf(ESC.toByte(), 'E'.code.toByte(), 1))
         escreverLinha(out, "VIA CAIXA")
         out.write(byteArrayOf(ESC.toByte(), 'E'.code.toByte(), 0))
 
         out.write(byteArrayOf(ESC.toByte(), 'a'.code.toByte(), 0))
         escreverDadosCliente(out, pedido)
-        escreverLinha(out, "-".repeat(LARGURA))
+        escreverLinha(out, "-".repeat(out.colunas))
 
         var total = escreverItensComPreco(out, pedido.itens, comDetalhes = false, destaque = false)
 
-        escreverLinha(out, "-".repeat(LARGURA))
+        escreverLinha(out, "-".repeat(out.colunas))
         val entrega = pedido.entrega
         if (entrega != null && entrega.taxaEntrega > 0) {
-            escreverLinha(out, montarLinhaComPrecoAlinhado("Subtotal", formatarPreco(total)))
-            escreverLinha(out, montarLinhaComPrecoAlinhado("Taxa de entrega", formatarPreco(entrega.taxaEntrega)))
+            escreverLinha(out, montarLinhaComPrecoAlinhado(out, "Subtotal", formatarPreco(total)))
+            escreverLinha(out, montarLinhaComPrecoAlinhado(out, "Taxa de entrega", formatarPreco(entrega.taxaEntrega)))
             total += entrega.taxaEntrega
         }
         out.write(byteArrayOf(ESC.toByte(), 'E'.code.toByte(), 1))
-        escreverLinha(out, montarLinhaComPrecoAlinhado("TOTAL", formatarPreco(total)))
+        escreverLinha(out, montarLinhaComPrecoAlinhado(out, "TOTAL", formatarPreco(total)))
         out.write(byteArrayOf(ESC.toByte(), 'E'.code.toByte(), 0))
         if (entrega != null) {
-            escreverLinha(out, "-".repeat(LARGURA))
+            escreverLinha(out, "-".repeat(out.colunas))
             escreverDadosEntrega(out, entrega, total)
         }
-        escreverLinha(out, "-".repeat(LARGURA))
+        escreverLinha(out, "-".repeat(out.colunas))
         escreverLinha(out, horarioAgora())
     }
 
@@ -464,7 +483,7 @@ object ComandaBuilder {
     /**
      * Pedido de casa: endereço (ou retirada), forma de pagamento e quanto levar de troco.
      */
-    private fun escreverDadosEntrega(out: ByteArrayOutputStream, entrega: Entrega, total: Double) {
+    private fun escreverDadosEntrega(out: Saida, entrega: Entrega, total: Double) {
         out.write(byteArrayOf(ESC.toByte(), 'E'.code.toByte(), 1))
         if (entrega.ehEntrega) {
             escreverLinha(out, "ENTREGAR EM:")
@@ -497,7 +516,7 @@ object ComandaBuilder {
     /**
      * Escreve o nome e telefone do cliente, se tiverem sido informados.
      */
-    private fun escreverDadosCliente(out: ByteArrayOutputStream, pedido: Pedido) {
+    private fun escreverDadosCliente(out: Saida, pedido: Pedido) {
         if (pedido.nomeCliente.isNotBlank()) {
             escreverLinha(out, "Cliente: ${pedido.nomeCliente}")
         }
@@ -516,10 +535,11 @@ object ComandaBuilder {
      * Junta o texto da esquerda com o preço na direita, preenchendo o meio com espaços
      * pra ficar tudo alinhado dentro da largura do papel (ex: "2x Suco    R$ 18,00").
      */
-    private fun montarLinhaComPrecoAlinhado(esquerda: String, direita: String): String {
-        val espacoDisponivel = LARGURA - direita.length
+    private fun montarLinhaComPrecoAlinhado(out: Saida, esquerda: String, direita: String): String {
+        val largura = out.colunas
+        val espacoDisponivel = largura - direita.length
         return if (esquerda.length >= espacoDisponivel) {
-            "$esquerda\n" + " ".repeat((LARGURA - direita.length).coerceAtLeast(0)) + direita
+            "$esquerda\n" + " ".repeat((largura - direita.length).coerceAtLeast(0)) + direita
         } else {
             esquerda + " ".repeat(espacoDisponivel - esquerda.length) + direita
         }
@@ -530,8 +550,33 @@ object ComandaBuilder {
      * Dobra só a altura da letra: a largura continua de 32 colunas, então as linhas
      * com preço continuam alinhadas e não quebram.
      */
-    private fun tamanhoDetalhe(out: ByteArrayOutputStream, ligado: Boolean) {
-        out.write(byteArrayOf(GS.toByte(), '!'.code.toByte(), (if (ligado) 1 else 0).toByte()))
+    private fun tamanhoDetalhe(out: Saida, ligado: Boolean) {
+        tamanho(out, if (ligado) DETALHE else NORMAL)
+    }
+
+    /**
+     * Muda o tamanho da letra (GS !) e guarda quantas colunas cabem nele.
+     * Letra normal: texto 1x, detalhe com o dobro da altura, título 2x.
+     * Letra grande: texto e detalhe 2x (dobro da largura e da altura), título 3x.
+     */
+    private fun tamanho(out: Saida, qual: Int) {
+        val codigo = if (out.grande) {
+            if (qual == TITULO) 0x22 else 0x11
+        } else {
+            when (qual) {
+                TITULO -> 0x11
+                DETALHE -> 0x01
+                else -> 0x00
+            }
+        }
+        out.write(byteArrayOf(GS.toByte(), '!'.code.toByte(), codigo.toByte()))
+        val vezesLargura = ((codigo shr 4) and 0x0F) + 1
+        out.colunas = (if (out.grande) COLUNAS_80MM else LARGURA) / vezesLargura
+        if (out.grande) {
+            // Espaço entre linhas = altura da letra + 1 mm, pra uma linha não encostar na outra.
+            val vezesAltura = (codigo and 0x0F) + 1
+            out.write(byteArrayOf(ESC.toByte(), '3'.code.toByte(), (24 * vezesAltura + 8).toByte()))
+        }
     }
 
     /**
@@ -542,20 +587,21 @@ object ComandaBuilder {
      * "ç", "í" ou "ã" vira um ideograma e ainda come a letra seguinte ("Açaí" saía
      * "A" + um ideograma). O FS . desliga esse modo; quem não tem modo chinês ignora.
      */
-    private fun iniciarImpressora(out: ByteArrayOutputStream) {
+    private fun iniciarImpressora(out: Saida) {
         out.write(byteArrayOf(ESC.toByte(), '@'.code.toByte()))
         out.write(byteArrayOf(FS.toByte(), '.'.code.toByte()))
         out.write(byteArrayOf(ESC.toByte(), 't'.code.toByte(), TABELA_PC850.toByte()))
         out.write(byteArrayOf(ESC.toByte(), '3'.code.toByte(), 45))
+        tamanho(out, NORMAL)
     }
 
     /**
      * Escreve uma linha. Linha maior que a largura do papel é quebrada entre palavras
      * (antes a impressora cortava no meio: "Farof" / "a"), e o texto vai na tabela PC850.
      */
-    private fun escreverLinha(out: ByteArrayOutputStream, texto: String) {
+    private fun escreverLinha(out: Saida, texto: String) {
         for (linha in texto.split("\n")) {
-            for (pedaco in quebrarEmLinhas(linha)) {
+            for (pedaco in quebrarEmLinhas(linha, out.colunas)) {
                 out.write(paraPc850(pedaco))
                 out.write('\n'.code)
             }
@@ -563,16 +609,16 @@ object ComandaBuilder {
     }
 
     /**
-     * Quebra o texto em linhas de até [LARGURA] caracteres, sem cortar palavra.
+     * Quebra o texto em linhas de até [largura] caracteres, sem cortar palavra.
      * As linhas de continuação ficam recuadas (o recuo original + 2 espaços).
      * Palavra maior que a linha inteira é cortada, que não tem outro jeito.
      */
-    private fun quebrarEmLinhas(linha: String): List<String> {
+    private fun quebrarEmLinhas(linha: String, largura: Int): List<String> {
         val semFim = linha.trimEnd()
-        if (semFim.length <= LARGURA) return listOf(semFim)
+        if (semFim.length <= largura) return listOf(semFim)
 
         val recuoOriginal = semFim.takeWhile { it == ' ' }
-        val recuoContinuacao = (recuoOriginal + "  ").take(LARGURA / 2)
+        val recuoContinuacao = (recuoOriginal + "  ").take(largura / 2)
         val palavras = semFim.trimStart().split(' ').filter { it.isNotEmpty() }
 
         val linhas = mutableListOf<String>()
@@ -582,7 +628,7 @@ object ComandaBuilder {
             var palavra = palavraOriginal
             while (true) {
                 val separador = if (temPalavra) " " else ""
-                if (atual.length + separador.length + palavra.length <= LARGURA) {
+                if (atual.length + separador.length + palavra.length <= largura) {
                     atual.append(separador).append(palavra)
                     temPalavra = true
                     break
@@ -594,7 +640,7 @@ object ComandaBuilder {
                     continue
                 }
                 // Palavra sozinha não cabe: corta no limite da linha.
-                val cabe = (LARGURA - atual.length).coerceAtLeast(1)
+                val cabe = (largura - atual.length).coerceAtLeast(1)
                 atual.append(palavra.take(cabe))
                 linhas.add(atual.toString())
                 atual = StringBuilder(recuoContinuacao)

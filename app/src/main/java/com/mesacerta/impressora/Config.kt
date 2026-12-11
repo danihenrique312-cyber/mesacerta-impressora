@@ -16,6 +16,8 @@ object Config {
     const val PREF_RESTAURANTE_SLUG = "restaurante_slug"
     const val PREF_CHAVE_EQUIPE = "chave_equipe"
     const val PREF_SERVICO_ATIVO = "servico_ativo"
+    // Letra grande no papel (padrão: ligada). Desligar só se a impressora for de 58 mm.
+    const val PREF_LETRA_GRANDE = "letra_grande"
     // Hora (em ms) do último contato bem-sucedido com o servidor. Usada ao reiniciar o app
     // para retomar de onde parou, sem deixar pedido sem imprimir.
     const val PREF_ULTIMO_CONTATO_MS = "ultimo_contato_ms"

@@ -84,7 +84,17 @@
             android:inputType="textNoSuggestions"
             android:padding="14dp"
             android:textColor="#2B2620"
-            android:layout_marginBottom="28dp" />
+            android:layout_marginBottom="20dp" />
+
+        <CheckBox
+            android:id="@+id/checkLetraGrande"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:text="Letra grande no papel (impressora de 80 mm)"
+            android:textColor="#2B2620"
+            android:textSize="15sp"
+            android:layout_marginBottom="24dp" />
 
         <Button
             android:id="@+id/botaoLigar"

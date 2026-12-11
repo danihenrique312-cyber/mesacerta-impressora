@@ -15,6 +15,7 @@ import android.net.Uri
 import android.view.View
 import android.widget.ArrayAdapter
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.Spinner
 import android.widget.TextView
@@ -60,6 +61,16 @@ class MainActivity : AppCompatActivity() {
         val prefs = getSharedPreferences(Config.PREF_NOME, Context.MODE_PRIVATE)
         campoSlug.setText(prefs.getString(Config.PREF_RESTAURANTE_SLUG, ""))
         campoChave.setText(prefs.getString(Config.PREF_CHAVE_EQUIPE, ""))
+
+        // Letra grande: vale na hora, até com a impressão ligada.
+        val checkLetraGrande = findViewById<CheckBox>(R.id.checkLetraGrande)
+        checkLetraGrande.isChecked = prefs.getBoolean(Config.PREF_LETRA_GRANDE, true)
+        ComandaBuilder.letraGrande = checkLetraGrande.isChecked
+        checkLetraGrande.setOnCheckedChangeListener { _, marcado ->
+            ComandaBuilder.letraGrande = marcado
+            getSharedPreferences(Config.PREF_NOME, Context.MODE_PRIVATE).edit()
+                .putBoolean(Config.PREF_LETRA_GRANDE, marcado).apply()
+        }
 
         botaoLigar.setOnClickListener { alternarServico() }
 
