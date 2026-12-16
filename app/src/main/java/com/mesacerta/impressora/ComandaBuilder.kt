@@ -27,6 +27,11 @@ object ComandaBuilder {
     @Volatile
     var letraGrande: Boolean = true
 
+    // Acentos no papel. Desligado (padrão): "Açaí" sai "Acai", que qualquer térmica imprime certo.
+    // Ligado: manda os acentos na tabela PC850, só pra impressora que entende essa tabela.
+    @Volatile
+    var acentos: Boolean = false
+
     // Colunas da letra normal (1x) no papel de 80 mm. Conta 42 e não 48 pra caber também
     // nas térmicas de 80 mm com área de impressão menor (512 pontos por linha).
     private const val COLUNAS_80MM = 42
@@ -691,7 +696,7 @@ object ComandaBuilder {
             val codigo = c.code
             when {
                 codigo in 0x20..0x7E -> saida.write(codigo)
-                PC850[c] != null -> saida.write(PC850.getValue(c))
+                acentos && PC850[c] != null -> saida.write(PC850.getValue(c))
                 TROCAS[c] != null -> saida.write(TROCAS.getValue(c).toByteArray(Charsets.US_ASCII))
                 else -> {
                     val semAcento = Normalizer.normalize(c.toString(), Normalizer.Form.NFD)

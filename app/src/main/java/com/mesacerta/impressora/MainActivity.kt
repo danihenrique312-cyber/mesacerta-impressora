@@ -72,6 +72,16 @@ class MainActivity : AppCompatActivity() {
                 .putBoolean(Config.PREF_LETRA_GRANDE, marcado).apply()
         }
 
+        // Acentos: vale na hora. Desligado por padrão (térmica chinesa troca "Açaí" por "Aa").
+        val checkAcentos = findViewById<CheckBox>(R.id.checkAcentos)
+        checkAcentos.isChecked = prefs.getBoolean(Config.PREF_ACENTOS, false)
+        ComandaBuilder.acentos = checkAcentos.isChecked
+        checkAcentos.setOnCheckedChangeListener { _, marcado ->
+            ComandaBuilder.acentos = marcado
+            getSharedPreferences(Config.PREF_NOME, Context.MODE_PRIVATE).edit()
+                .putBoolean(Config.PREF_ACENTOS, marcado).apply()
+        }
+
         botaoLigar.setOnClickListener { alternarServico() }
 
         findViewById<Button>(R.id.botaoBateria).setOnClickListener {

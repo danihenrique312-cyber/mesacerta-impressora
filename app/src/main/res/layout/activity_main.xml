@@ -94,6 +94,16 @@
             android:text="Letra grande no papel (impressora de 80 mm)"
             android:textColor="#2B2620"
             android:textSize="15sp"
+            android:layout_marginBottom="8dp" />
+
+        <CheckBox
+            android:id="@+id/checkAcentos"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:checked="false"
+            android:text="Acentos no papel (só se sua impressora imprimir certo)"
+            android:textColor="#2B2620"
+            android:textSize="15sp"
             android:layout_marginBottom="24dp" />
 
         <Button

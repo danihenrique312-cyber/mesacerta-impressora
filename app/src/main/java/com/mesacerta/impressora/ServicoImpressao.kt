@@ -89,6 +89,7 @@ class ServicoImpressao : Service() {
         val slug = prefs.getString(Config.PREF_RESTAURANTE_SLUG, "") ?: ""
         val macImpressora = prefs.getString(Config.PREF_IMPRESSORA_MAC, "") ?: ""
         ComandaBuilder.letraGrande = prefs.getBoolean(Config.PREF_LETRA_GRANDE, true)
+        ComandaBuilder.acentos = prefs.getBoolean(Config.PREF_ACENTOS, false)
 
         if (slug.isBlank() || macImpressora.isBlank()) {
             atualizarStatus("Configuração incompleta — abra o app")
