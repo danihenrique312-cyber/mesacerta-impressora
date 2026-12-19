@@ -3,33 +3,19 @@ package com.mesacerta.impressora
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.os.Build
-import android.util.Log
 
 /**
- * Quando o celular termina de reiniciar, o Android avisa aqui.
- * Se o serviço estava ativo antes, religamos ele sozinho.
+ * Recebe os avisos do Android que pedem para conferir a impressão: o celular reiniciou, o app
+ * foi atualizado, ou chegou a hora da conferência do vigia. Se a impressão estava ligada e o
+ * serviço não está de pé, religa.
  */
 class ReiniciarReceiver : BroadcastReceiver() {
 
-    companion object {
-        private const val TAG = "MesaCertaReiniciar"
-    }
-
     override fun onReceive(context: Context, intent: Intent?) {
-        if (intent?.action == Intent.ACTION_BOOT_COMPLETED) {
-            val prefs = context.getSharedPreferences(Config.PREF_NOME, Context.MODE_PRIVATE)
-            val estavaAtivo = prefs.getBoolean(Config.PREF_SERVICO_ATIVO, false)
-
-            if (estavaAtivo) {
-                Log.i(TAG, "Celular reiniciou — religando o serviço de impressão")
-                val servico = Intent(context, ServicoImpressao::class.java)
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    context.startForegroundService(servico)
-                } else {
-                    context.startService(servico)
-                }
-            }
+        when (intent?.action) {
+            Intent.ACTION_BOOT_COMPLETED -> VigiaServico.conferir(context, "o celular reiniciou")
+            Intent.ACTION_MY_PACKAGE_REPLACED -> VigiaServico.conferir(context, "o app foi atualizado")
+            VigiaServico.ACAO_CONFERIR -> VigiaServico.conferir(context, "religado pelo vigia")
         }
     }
 }

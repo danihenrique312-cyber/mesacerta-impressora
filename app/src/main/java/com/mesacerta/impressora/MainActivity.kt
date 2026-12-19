@@ -29,6 +29,7 @@ import androidx.core.content.ContextCompat
  * - Escolhe a impressora Bluetooth (das já pareadas)
  * - Digita o "slug" do restaurante (ex: boteco-do-ze)
  * - Liga/desliga o serviço de impressão automática
+ * - Pede para liberar a bateria, para o Android não fechar o app
  */
 class MainActivity : AppCompatActivity() {
 
@@ -38,6 +39,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var botaoLigar: Button
     private lateinit var textoStatus: TextView
     private lateinit var textoAvisoBateria: TextView
+    private lateinit var botaoBateria: Button
 
     private var dispositivosPareados = listOf<Pair<String, String>>() // nome to mac
     private val handler = Handler(Looper.getMainLooper())
@@ -57,6 +59,9 @@ class MainActivity : AppCompatActivity() {
         botaoLigar = findViewById(R.id.botaoLigar)
         textoStatus = findViewById(R.id.textoStatus)
         textoAvisoBateria = findViewById(R.id.textoAvisoBateria)
+        botaoBateria = findViewById(R.id.botaoBateria)
+        findViewById<TextView>(R.id.textoVersao).text =
+            "Versão ${packageManager.getPackageInfo(packageName, 0).versionName}"
 
         val prefs = getSharedPreferences(Config.PREF_NOME, Context.MODE_PRIVATE)
         campoSlug.setText(prefs.getString(Config.PREF_RESTAURANTE_SLUG, ""))
@@ -84,13 +89,28 @@ class MainActivity : AppCompatActivity() {
 
         botaoLigar.setOnClickListener { alternarServico() }
 
-        findViewById<Button>(R.id.botaoBateria).setOnClickListener {
-            abrirConfigBateria()
-        }
+        botaoBateria.setOnClickListener { abrirConfigBateria() }
 
         pedirPermissoes()
         atualizarBotao()
         iniciarAtualizacaoStatus()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        mostrarBateria()
+        // A impressão devia estar ligada e caiu: abrir o app já liga de novo.
+        val ligada = getSharedPreferences(Config.PREF_NOME, Context.MODE_PRIVATE)
+            .getBoolean(Config.PREF_SERVICO_ATIVO, false)
+        if (ligada && !ServicoImpressao.rodando) {
+            VigiaServico.ligar(this, "o app foi aberto")
+            handler.postDelayed({ atualizarBotao() }, 500)
+        }
+    }
+
+    override fun onDestroy() {
+        handler.removeCallbacksAndMessages(null)
+        super.onDestroy()
     }
 
     private fun pedirPermissoes() {
@@ -193,20 +213,17 @@ class MainActivity : AppCompatActivity() {
             apply()
         }
 
-        val servico = Intent(this, ServicoImpressao::class.java)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            startForegroundService(servico)
-        } else {
-            startService(servico)
-        }
+        VigiaServico.ligar(this, "ligado no botão")
 
         Toast.makeText(this, "Sistema de impressão ligado!", Toast.LENGTH_SHORT).show()
         handler.postDelayed({ atualizarBotao() }, 500)
+        if (!VigiaServico.bateriaLiberada(this)) abrirConfigBateria()
     }
 
     private fun pararServico() {
         getSharedPreferences(Config.PREF_NOME, Context.MODE_PRIVATE).edit()
             .putBoolean(Config.PREF_SERVICO_ATIVO, false).apply()
+        VigiaServico.cancelar(this)
         stopService(Intent(this, ServicoImpressao::class.java))
         Toast.makeText(this, "Sistema de impressão desligado", Toast.LENGTH_SHORT).show()
         handler.postDelayed({ atualizarBotao() }, 500)
@@ -237,14 +254,34 @@ class MainActivity : AppCompatActivity() {
         handler.post(runnable)
     }
 
+    /** Mostra se falta liberar a bateria. É o que mais faz o app parar de imprimir. */
+    private fun mostrarBateria() {
+        val liberada = VigiaServico.bateriaLiberada(this)
+        textoAvisoBateria.text = if (liberada) {
+            "✓ Bateria liberada. O Android não vai fechar o app."
+        } else {
+            "⚠ Falta liberar a bateria. Sem isso, o Android fecha o app depois de um tempo e os " +
+                "pedidos param de sair. Toque no botão e escolha Permitir."
+        }
+        textoAvisoBateria.setTextColor(if (liberada) 0xFF1F3B2C.toInt() else 0xFFB03030.toInt())
+        botaoBateria.visibility = if (liberada) View.GONE else View.VISIBLE
+    }
+
     @SuppressLint("BatteryLife")
     private fun abrirConfigBateria() {
-        try {
-            val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
-            intent.data = Uri.parse("package:$packageName")
-            startActivity(intent)
-        } catch (e: Exception) {
-            startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+        // Precisa da permissão REQUEST_IGNORE_BATTERY_OPTIMIZATIONS no manifesto. Se o celular não
+        // tiver essa tela, abre a lista de apps e, em último caso, a página do próprio app.
+        val pacote = Uri.parse("package:$packageName")
+        val telas = listOf(
+            Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pacote),
+            Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pacote)
+        )
+        for (tela in telas) {
+            try {
+                startActivity(tela)
+                return
+            } catch (e: Exception) { /* este celular não tem essa tela: tenta a próxima */ }
         }
     }
 }

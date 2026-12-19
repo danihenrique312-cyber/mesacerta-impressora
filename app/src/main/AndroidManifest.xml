@@ -20,8 +20,17 @@
     <!-- Ligar sozinho quando o celular reiniciar -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
-    <!-- Manter rodando ignorando economia de bateria -->
+    <!-- Manter rodando com a tela apagada -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!-- Sem esta, a tela "Configurar bateria" fecha sozinha, sem avisar: o Android só mostra o
+         pedido para apps que a declaram. E sem a bateria liberada ele corta a internet do app
+         com o celular parado, fecha o serviço e não deixa religar. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+    <!-- O Android 14 exige uma destas para o serviço do tipo "connectedDevice". A do Bluetooth
+         pode ser negada na tela; esta é sempre concedida. -->
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
 
     <application
         android:allowBackup="true"
@@ -47,13 +56,14 @@
             android:exported="false"
             android:foregroundServiceType="connectedDevice" />
 
-        <!-- Recebe o aviso de que o celular reiniciou, pra religar o serviço -->
+        <!-- Religa o serviço quando o celular reinicia, o app é atualizado ou o vigia confere -->
         <receiver
             android:name=".ReiniciarReceiver"
             android:enabled="true"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
     </application>

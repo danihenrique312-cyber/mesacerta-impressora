@@ -1,5 +1,7 @@
 package com.mesacerta.impressora
 
+import android.app.ActivityManager
+import android.app.ApplicationExitInfo
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -7,9 +9,11 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
+import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import org.json.JSONObject
@@ -24,6 +28,7 @@ import org.json.JSONObject
  * - Manda ao servidor o que aconteceu (imprimiu, falhou, perdeu a conexão...), para o
  *   painel de saúde mostrar o histórico de cada estabelecimento
  * - Mantém uma notificação fixa (exigência do Android para serviços que rodam sempre)
+ * - Se cair, quem religa é o VigiaServico
  */
 class ServicoImpressao : Service() {
 
@@ -35,8 +40,13 @@ class ServicoImpressao : Service() {
         private const val MAX_EVENTOS_PENDENTES = 300
         // Eventos enviados por volta da consulta (para não travar a fila de pedidos).
         private const val EVENTOS_POR_VOLTA = 20
+        /** Por que o serviço foi ligado (vai no evento "app_iniciou", para o painel de saúde). */
+        const val EXTRA_MOTIVO = "motivo"
 
         @Volatile var rodando = false
+            private set
+        /** Quando a consulta deu a última volta (relógio do aparelho ligado). O vigia confere. */
+        @Volatile var ultimaVoltaEm = 0L
             private set
         var ultimoStatus = "Iniciando..."
             private set
@@ -50,7 +60,7 @@ class ServicoImpressao : Service() {
         val ocorreuEm: Long
     )
 
-    private var threadFila: Thread? = null
+    @Volatile private var threadFila: Thread? = null
     // Imprime um de cada vez (Bluetooth não aceita duas impressões ao mesmo tempo).
     private val filaImpressao = java.util.concurrent.Executors.newSingleThreadExecutor()
     // O que já foi tentado, quando tentar de novo e o que foi desistido (ver ControleImpressao).
@@ -61,6 +71,7 @@ class ServicoImpressao : Service() {
     private val eventos = java.util.concurrent.ConcurrentLinkedQueue<EventoPendente>()
     private val api = SupabaseApi()
     private var wakeLock: PowerManager.WakeLock? = null
+    private var wifiLock: WifiManager.WifiLock? = null
     private var impressora: ImpressoraBluetooth? = null
 
     // Estado da consulta ao servidor (só a thread de consulta mexe aqui).
@@ -76,15 +87,28 @@ class ServicoImpressao : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        try {
+            iniciarPrimeiroPlano("Ativo — aguardando pedidos")
+        } catch (e: Exception) {
+            // O Android 12 ou mais novo não deixa o serviço voltar sozinho se a bateria não foi
+            // liberada. Sem este catch o app travava aqui, e a impressão parava sem ninguém saber.
+            Log.e(TAG, "O Android não deixou o serviço voltar", e)
+            VigiaServico.avisarParado(this)
+            stopSelf()
+            return START_NOT_STICKY
+        }
         rodando = true
-        iniciarPrimeiroPlano("Ativo — aguardando pedidos")
-        adquirirWakeLock()
-        iniciarEscuta()
+        ultimaVoltaEm = SystemClock.elapsedRealtime()
+        VigiaServico.tirarAviso(this)
+        VigiaServico.agendar(this)
+        segurarAparelhoAcordado()
+        // Sem intent: foi o próprio Android que recriou o serviço depois de matar.
+        iniciarEscuta(intent?.getStringExtra(EXTRA_MOTIVO) ?: "religado pelo Android")
         // START_STICKY: se o Android matar o serviço, ele tenta recriar sozinho
         return START_STICKY
     }
 
-    private fun iniciarEscuta() {
+    private fun iniciarEscuta(motivo: String) {
         val prefs = getSharedPreferences(Config.PREF_NOME, Context.MODE_PRIVATE)
         val slug = prefs.getString(Config.PREF_RESTAURANTE_SLUG, "") ?: ""
         val macImpressora = prefs.getString(Config.PREF_IMPRESSORA_MAC, "") ?: ""
@@ -117,14 +141,58 @@ class ServicoImpressao : Service() {
         val desde = formatarIsoUtc(inicio)
 
         threadFila?.interrupt()
-        threadFila = Thread {
-            registrarEvento("app_iniciou", null, "Serviço iniciado")
-            while (rodando) {
-                consultarFila(desde)
-                enviarEventosPendentes()
+        val detalhe = descreverInicio(motivo)
+        Log.i(TAG, detalhe)
+        val consulta = Thread {
+            registrarEvento("app_iniciou", null, detalhe)
+            // Só uma consulta por vez: se o serviço for ligado de novo, a anterior para aqui.
+            while (rodando && threadFila === Thread.currentThread()) {
+                try {
+                    consultarFila(desde)
+                    enviarEventosPendentes()
+                } catch (e: Exception) {
+                    // Um erro inesperado aqui derrubava o app inteiro. Agora só perde esta volta.
+                    Log.e(TAG, "Erro inesperado na consulta", e)
+                }
+                ultimaVoltaEm = SystemClock.elapsedRealtime()
                 try { Thread.sleep(3000) } catch (e: InterruptedException) { break }
             }
-        }.also { it.start() }
+        }
+        // Guarda antes de começar: a consulta confere se ela é a da vez.
+        threadFila = consulta
+        consulta.start()
+    }
+
+    /** Texto do evento "app_iniciou": ajuda a achar de longe por que o app de um cliente cai. */
+    private fun descreverInicio(motivo: String): String {
+        val versao = try {
+            packageManager.getPackageInfo(packageName, 0).versionName
+        } catch (e: Exception) { "?" }
+        val bateria = if (VigiaServico.bateriaLiberada(this)) "bateria liberada" else "bateria SEM liberar"
+        val queda = ultimaQueda()?.let { ". Antes: $it" } ?: ""
+        return "Serviço iniciado: $motivo. Versão $versao, Android ${Build.VERSION.RELEASE}, " +
+            "${Build.MANUFACTURER} ${Build.MODEL}, $bateria$queda"
+    }
+
+    /** Por que o app fechou da última vez, segundo o Android (11 ou mais novo). */
+    private fun ultimaQueda(): String? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
+        return try {
+            val am = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+            val saida = am.getHistoricalProcessExitReasons(packageName, 0, 1).firstOrNull() ?: return null
+            val causa = when (saida.reason) {
+                ApplicationExitInfo.REASON_CRASH, ApplicationExitInfo.REASON_CRASH_NATIVE -> "o app deu erro"
+                ApplicationExitInfo.REASON_ANR -> "o app parou de responder"
+                ApplicationExitInfo.REASON_LOW_MEMORY -> "faltou memória"
+                ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE -> "economia de bateria"
+                ApplicationExitInfo.REASON_USER_REQUESTED, ApplicationExitInfo.REASON_USER_STOPPED -> "fechado no celular"
+                ApplicationExitInfo.REASON_PERMISSION_CHANGE -> "permissão mudou"
+                else -> "motivo ${saida.reason}"
+            }
+            val hora = java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale.US).format(java.util.Date(saida.timestamp))
+            val extra = saida.description?.take(60)?.let { " ($it)" } ?: ""
+            "$causa em $hora$extra"
+        } catch (e: Exception) { null }
     }
 
     /** Uma volta da consulta: pergunta ao servidor o que há para imprimir e agenda o que for preciso. */
@@ -367,12 +435,23 @@ class ServicoImpressao : Service() {
         nm.notify(Config.NOTIF_ID, notif)
     }
 
-    private fun adquirirWakeLock() {
-        val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
-        wakeLock = pm.newWakeLock(
-            PowerManager.PARTIAL_WAKE_LOCK,
-            "MesaCerta::ImpressaoWakeLock"
-        ).apply { acquire() }
+    /** Processador e Wi-Fi acordados com a tela apagada, enquanto a impressão estiver ligada. */
+    private fun segurarAparelhoAcordado() {
+        if (wakeLock == null) {
+            val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+            wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "MesaCerta::ImpressaoWakeLock")
+                .apply { acquire() }
+        }
+        if (wifiLock == null) {
+            try {
+                val wifi = applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
+                @Suppress("DEPRECATION")
+                wifiLock = wifi.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "MesaCerta::ImpressaoWifi")
+                    .apply { acquire() }
+            } catch (e: Exception) {
+                Log.w(TAG, "Não consegui segurar o Wi-Fi acordado (seguindo mesmo assim)", e)
+            }
+        }
     }
 
     private fun criarCanalNotificacao() {
@@ -420,12 +499,23 @@ class ServicoImpressao : Service() {
             .build()
     }
 
+    /** Alguém tirou o app da lista de recentes. Alguns celulares matam o serviço junto. */
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        super.onTaskRemoved(rootIntent)
+        VigiaServico.agendar(this, logo = true)
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         rodando = false
         threadFila?.interrupt()
         filaImpressao.shutdown()
         try { wakeLock?.release() } catch (e: Exception) { /* ignora */ }
+        try { wifiLock?.release() } catch (e: Exception) { /* ignora */ }
+        // Não foi a equipe que desligou: o vigia religa daqui a pouco.
+        val ligada = getSharedPreferences(Config.PREF_NOME, Context.MODE_PRIVATE)
+            .getBoolean(Config.PREF_SERVICO_ATIVO, false)
+        if (ligada) VigiaServico.agendar(this, logo = true)
         Log.i(TAG, "Serviço encerrado")
     }
 

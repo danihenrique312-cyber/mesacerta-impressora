@@ -149,11 +149,19 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="#C8952B"
-            android:text="Configurar bateria"
+            android:text="Liberar bateria"
             android:textColor="#1F3B2C"
             android:textSize="14sp"
             android:textStyle="bold"
             android:padding="14dp" />
+
+        <TextView
+            android:id="@+id/textoVersao"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="#5C5648"
+            android:textSize="12sp"
+            android:layout_marginTop="20dp" />
 
     </LinearLayout>
 </ScrollView>

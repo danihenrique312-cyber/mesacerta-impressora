@@ -34,7 +34,19 @@ jobs:
       - name: Dar permissão ao gradlew
         run: chmod +x ./gradlew
 
+      - name: Recriar a chave de assinatura a partir do segredo
+        # Sempre a mesma chave: assim a versão nova instala por cima da antiga.
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          test -n "$KEYSTORE_BASE64" || { echo "::error::Falta o segredo KEYSTORE_BASE64: sem ele, o app novo não instala por cima do antigo."; exit 1; }
+          echo "$KEYSTORE_BASE64" | base64 -d > app/chave-release.jks
+
       - name: Compilar o APK (debug)
+        env:
+          KEYSTORE_SENHA: ${{ secrets.KEYSTORE_SENHA }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_SENHA: ${{ secrets.KEY_SENHA }}
         run: ./gradlew assembleDebug --stacktrace
 
       - name: Guardar o APK pronto para download (artifact)

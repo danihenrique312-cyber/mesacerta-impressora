@@ -11,14 +11,14 @@ android {
         applicationId "com.mesacerta.impressora"
         minSdk 24
         targetSdk 34
-        versionCode 1
-        versionName "1.0"
+        // No GitHub Actions, a versão é o número da compilação (a mesma do link "build-45").
+        versionCode((System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger())
+        versionName(System.getenv("GITHUB_RUN_NUMBER") ?: "local")
     }
 
     signingConfigs {
         release {
-            // Só usa a chave se ela existir (na compilação da Play Store).
-            // Nas compilações de teste, essa parte é ignorada.
+            // A chave fica nos segredos do GitHub e só existe durante a compilação lá.
             def chaveArquivo = file("chave-release.jks")
             if (chaveArquivo.exists()) {
                 storeFile chaveArquivo
@@ -40,6 +40,11 @@ android {
         }
         debug {
             applicationIdSuffix ".debug"
+            // Sempre a mesma chave: com a chave de teste do GitHub, que muda a cada compilação,
+            // o Android não instalava por cima e era preciso desinstalar o app antigo.
+            if (file("chave-release.jks").exists()) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 
