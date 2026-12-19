@@ -18,7 +18,7 @@ tocar() { # toca num botão pelo id
     adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull -q /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1
     b=$(tr '>' '\n' < /tmp/u.xml | grep "resource-id=\"$1\"" | head -1 | sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/')
     if [ -n "$b" ]; then set -- "$1" $b; adb shell input tap $(( ($2 + $4) / 2 )) $(( ($3 + $5) / 2 )); return 0; fi
-    adb shell input swipe 300 1200 300 400 300; sleep 1
+    adb shell input swipe $((LARG / 2)) $((ALT * 7 / 10)) $((LARG / 2)) $((ALT * 3 / 10)) 300; sleep 1
   done; return 1
 }
 ver_tela() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull -q /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1; tr '>' '\n' < /tmp/u.xml | grep "resource-id=\"$PKG:id/$1\"" | sed -E 's/.* text="([^"]*)".*/\1/' | head -1; }
@@ -61,8 +61,8 @@ testar() { # nome, apk
 
   # celular parado em cima do balcão, fora da tomada, tela apagada
   adb shell dumpsys battery unplug >/dev/null; adb shell input keyevent KEYCODE_SLEEP; sleep 2
-  adb shell dumpsys deviceidle force-idle deep >/dev/null 2>&1; sleep 70
-  diz "3. celular parado com a tela apagada: $(texto)"
+  local ocioso; ocioso=$(sh_ dumpsys deviceidle force-idle deep | head -1); sleep 70
+  diz "3. celular parado com a tela apagada ($ocioso / $(sh_ dumpsys deviceidle get deep)): $(texto)"
   adb shell dumpsys deviceidle unforce >/dev/null 2>&1; adb shell dumpsys battery reset >/dev/null; adb shell input keyevent KEYCODE_WAKEUP; sleep 8
 
   # o Android mata o app pra economizar
@@ -78,10 +78,23 @@ testar() { # nome, apk
   configurar; adb shell am start-foreground-service -n "$SVC" >/dev/null 2>&1; sleep 6
   adb shell am stopservice -n "$SVC" >/dev/null 2>&1; sleep 2
   if t=$(espera_no_ar 100); then diz "5. serviço encerrado pelo sistema: voltou em ${t}s"; else diz "5. serviço encerrado pelo sistema: NÃO voltou em 100s"; fi
+
+  # bateria do app em "Restrito" (o que o celular faz com app que acha que gasta demais)
+  configurar; adb shell am start-foreground-service -n "$SVC" >/dev/null 2>&1; sleep 6; adb shell input keyevent KEYCODE_HOME; adb logcat -c
+  adb shell cmd appops set "$PKG" RUN_ANY_IN_BACKGROUND ignore; sleep 45
+  diz "10. bateria em Restrito: serviço $(no_ar && echo 'continua' || echo 'ENCERRADO pelo Android') | processo $([ -n "$(pid)" ] && echo vivo || echo morto) | $(adb logcat -d | grep -iE 'Stopping service due to app idle|background.restrict|fgs.*(stop|restrict)' | head -1 | cut -c1-120)"
+  adb shell am broadcast -a com.mesacerta.impressora.CONFERIR -n "$PKG/$CLS.ReiniciarReceiver" >/dev/null 2>&1; sleep 8
+  diz "    depois do vigia: serviço $(no_ar && echo no ar || echo parado) | aviso: $(texto)"
+  adb shell am start -W -n "$PKG/$CLS.MainActivity" >/dev/null 2>&1; sleep 5
+  diz "    abrindo o app: serviço $(no_ar && echo no ar || echo parado) | tela: $(ver_tela textoAvisoBateria | cut -c1-60)"
+  if tocar "$PKG:id/botaoBateria"; then sleep 4; diz "    botão da bateria abre: $(sh_ dumpsys activity activities | grep -E 'ResumedActivity' | head -1 | sed 's/.*u0 //; s/ .*//')"; tocar "android:id/button1"; sleep 3; fi
+  diz "    restrição depois de liberar: $(sh_ cmd appops get "$PKG" RUN_ANY_IN_BACKGROUND | head -1) | na lista livre: $(sh_ dumpsys deviceidle whitelist | grep -c "$PKG")"
+  adb shell cmd appops set "$PKG" RUN_ANY_IN_BACKGROUND allow
 }
 
 adb root >/dev/null 2>&1; sleep 4; adb wait-for-device
-diz "Android $(sh_ getprop ro.build.version.release), $(sh_ getprop ro.product.model)"
+read -r LARG ALT < <(sh_ wm size | grep -oE '[0-9]+x[0-9]+' | tail -1 | tr x ' ')
+diz "Tela ${LARG}x${ALT}. Android $(sh_ getprop ro.build.version.release), $(sh_ getprop ro.product.model)"
 testar "ANTIGO (build-44)" antigo-44.apk
 adb uninstall "$PKG" >/dev/null 2>&1
 adb install -g antigo-43.apk >/dev/null 2>&1
@@ -108,4 +121,4 @@ adb shell dumpsys deviceidle whitelist "-$PKG" >/dev/null 2>&1; adb shell am for
 adb shell am start -n "$PKG/$CLS.MainActivity" >/dev/null 2>&1; sleep 6; adb shell input keyevent KEYCODE_HOME; sleep 20
 p1=$(pid); adb shell kill -9 "$p1"; sleep 40
 diz "9. bateria SEM liberar e app morto: serviço $(no_ar && echo 'voltou' || echo 'parado') | $(texto) | travou $(adb logcat -d | grep -c 'FATAL EXCEPTION')x"
-echo "::notice title=Teste no celular virtual::$SAIDA"
+echo "::notice title=Android $(sh_ getprop ro.build.version.release)::$SAIDA"

@@ -272,11 +272,17 @@ class MainActivity : AppCompatActivity() {
         // Precisa da permissão REQUEST_IGNORE_BATTERY_OPTIMIZATIONS no manifesto. Se o celular não
         // tiver essa tela, abre a lista de apps e, em último caso, a página do próprio app.
         val pacote = Uri.parse("package:$packageName")
-        val telas = listOf(
-            Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pacote),
-            Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
-            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pacote)
-        )
+        val paginaDoApp = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pacote)
+        val telas = if (VigiaServico.ignoraEconomia(this)) {
+            // Já liberado, mas alguém pôs a bateria em "Restrito": só muda na página do app.
+            listOf(paginaDoApp)
+        } else {
+            listOf(
+                Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pacote),
+                Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
+                paginaDoApp
+            )
+        }
         for (tela in telas) {
             try {
                 startActivity(tela)

@@ -168,7 +168,11 @@ class ServicoImpressao : Service() {
         val versao = try {
             packageManager.getPackageInfo(packageName, 0).versionName
         } catch (e: Exception) { "?" }
-        val bateria = if (VigiaServico.bateriaLiberada(this)) "bateria liberada" else "bateria SEM liberar"
+        val bateria = when {
+            VigiaServico.usoRestrito(this) -> "bateria RESTRITA"
+            VigiaServico.bateriaLiberada(this) -> "bateria liberada"
+            else -> "bateria SEM liberar"
+        }
         val queda = ultimaQueda()?.let { ". Antes: $it" } ?: ""
         return "Serviço iniciado: $motivo. Versão $versao, Android ${Build.VERSION.RELEASE}, " +
             "${Build.MANUFACTURER} ${Build.MODEL}, $bateria$queda"
@@ -187,6 +191,8 @@ class ServicoImpressao : Service() {
                 ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE -> "economia de bateria"
                 ApplicationExitInfo.REASON_USER_REQUESTED, ApplicationExitInfo.REASON_USER_STOPPED -> "fechado no celular"
                 ApplicationExitInfo.REASON_PERMISSION_CHANGE -> "permissão mudou"
+                ApplicationExitInfo.REASON_SIGNALED, ApplicationExitInfo.REASON_OTHER -> "fechado pelo sistema"
+                16 -> "app atualizado" // REASON_PACKAGE_UPDATED, só no Android 14 ou mais novo
                 else -> "motivo ${saida.reason}"
             }
             val hora = java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale.US).format(java.util.Date(saida.timestamp))

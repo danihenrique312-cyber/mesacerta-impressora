@@ -1,5 +1,6 @@
 package com.mesacerta.impressora
 
+import android.app.ActivityManager
 import android.app.AlarmManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -36,10 +37,20 @@ object VigiaServico {
     private const val NOTIF_PARADO_ID = 1002
 
     /** O Android está proibido de fechar o app para economizar bateria? */
-    fun bateriaLiberada(context: Context): Boolean {
-        val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
-        return pm.isIgnoringBatteryOptimizations(context.packageName)
-    }
+    fun bateriaLiberada(context: Context): Boolean =
+        ignoraEconomia(context) && !usoRestrito(context)
+
+    fun ignoraEconomia(context: Context): Boolean =
+        (context.getSystemService(Context.POWER_SERVICE) as PowerManager)
+            .isIgnoringBatteryOptimizations(context.packageName)
+
+    /**
+     * Bateria em "Restrito" (ou app "em suspensão"): o Android encerra o serviço assim que o app
+     * sai da tela, e não deixa religar.
+     */
+    fun usoRestrito(context: Context): Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
+            (context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).isBackgroundRestricted
 
     /** Marca a próxima conferência. `logo`: daqui a pouco, quando o serviço acabou de cair. */
     fun agendar(context: Context, logo: Boolean = false) {
