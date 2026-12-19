@@ -1,9 +1,13 @@
 name: Testar o app num celular virtual
 
-# Compara o app antigo (build-44) com a versão nova: bateria, celular parado, app morto pelo
-# sistema, atualização por cima, celular reiniciado e desligar. Roda quando alguém pede.
+# Bateria, celular parado, app morto pelo sistema, atualização por cima, celular reiniciado e
+# desligar, em 3 versões do Android. Roda quando alguém pede ou num ramo "correcao-...".
 on:
   workflow_dispatch:
+    inputs:
+      com_antigo:
+        description: Comparar com o app antigo (build-44)? sim ou nao
+        default: 'nao'
   push:
     branches: [ 'correcao-**' ]
 
@@ -60,4 +64,4 @@ jobs:
           arch: x86_64
           force-avd-creation: true
           disable-animations: true
-          script: bash testes/emulador.sh
+          script: COM_ANTIGO=${{ inputs.com_antigo || 'nao' }} bash testes/emulador.sh

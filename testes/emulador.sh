@@ -1,5 +1,5 @@
 #!/bin/bash
-# Compara o app antigo (build-44) com o desta versão num celular virtual. O celular virtual não
+# Testa o app num celular virtual (COM_ANTIGO=sim compara com o build-44). O celular virtual não
 # tem impressora, então a impressão é ligada gravando a configuração direto. O código do
 # restaurante é inválido de propósito: "código incorreto" prova que o app falou com o servidor.
 set -u
@@ -81,24 +81,27 @@ testar() { # nome, apk
 
   # bateria do app em "Restrito" (o que o celular faz com app que acha que gasta demais)
   configurar; adb shell am start-foreground-service -n "$SVC" >/dev/null 2>&1; sleep 6; adb shell input keyevent KEYCODE_HOME; adb logcat -c
-  adb shell cmd appops set "$PKG" RUN_ANY_IN_BACKGROUND ignore; sleep 45
+  adb shell cmd appops set "$PKG" RUN_ANY_IN_BACKGROUND ignore; sleep 90
   diz "10. bateria em Restrito: serviço $(no_ar && echo 'continua' || echo 'ENCERRADO pelo Android') | processo $([ -n "$(pid)" ] && echo vivo || echo morto) | $(adb logcat -d | grep -iE 'Stopping service due to app idle|background.restrict|fgs.*(stop|restrict)' | head -1 | cut -c1-120)"
   adb shell am broadcast -a com.mesacerta.impressora.CONFERIR -n "$PKG/$CLS.ReiniciarReceiver" >/dev/null 2>&1; sleep 8
-  diz "    depois do vigia: serviço $(no_ar && echo no ar || echo parado) | aviso: $(texto)"
+  diz "    depois do vigia: serviço $(no_ar && echo no ar || echo parado) | avisos: $(texto | cut -c1-230) | travou $(adb logcat -d | grep -c 'FATAL EXCEPTION')x"
   adb shell am start -W -n "$PKG/$CLS.MainActivity" >/dev/null 2>&1; sleep 5
   diz "    abrindo o app: serviço $(no_ar && echo no ar || echo parado) | tela: $(ver_tela textoAvisoBateria | cut -c1-60)"
   if tocar "$PKG:id/botaoBateria"; then sleep 4; diz "    botão da bateria abre: $(sh_ dumpsys activity activities | grep -E 'ResumedActivity' | head -1 | sed 's/.*u0 //; s/ .*//')"; tocar "android:id/button1"; sleep 3; fi
   diz "    restrição depois de liberar: $(sh_ cmd appops get "$PKG" RUN_ANY_IN_BACKGROUND | head -1) | na lista livre: $(sh_ dumpsys deviceidle whitelist | grep -c "$PKG")"
-  adb shell cmd appops set "$PKG" RUN_ANY_IN_BACKGROUND allow
+  adb shell cmd appops set "$PKG" RUN_ANY_IN_BACKGROUND allow; adb shell input keyevent KEYCODE_HOME; sleep 75
+  diz "    tirando a restrição: serviço $(no_ar && echo 'voltou ao normal' || echo 'continua fora') | avisos: $(texto | cut -c1-120)"
 }
 
 adb root >/dev/null 2>&1; sleep 4; adb wait-for-device
 read -r LARG ALT < <(sh_ wm size | grep -oE '[0-9]+x[0-9]+' | tail -1 | tr x ' ')
 diz "Tela ${LARG}x${ALT}. Android $(sh_ getprop ro.build.version.release), $(sh_ getprop ro.product.model)"
-testar "ANTIGO (build-44)" antigo-44.apk
-adb uninstall "$PKG" >/dev/null 2>&1
-adb install -g antigo-43.apk >/dev/null 2>&1
-diz "6. atualizar 43 -> 44 por cima: $(adb install -r -g antigo-44.apk 2>&1 | grep -oE 'Success|INSTALL_FAILED[A-Z_]*' | head -1)"
+if [ "${COM_ANTIGO:-nao}" = sim ]; then
+  testar "ANTIGO (build-44)" antigo-44.apk
+  adb uninstall "$PKG" >/dev/null 2>&1
+  adb install -g antigo-43.apk >/dev/null 2>&1
+  diz "6. atualizar 43 -> 44 por cima: $(adb install -r -g antigo-44.apk 2>&1 | grep -oE 'Success|INSTALL_FAILED[A-Z_]*' | head -1)"
+fi
 testar "NOVO" novo.apk
 
 diz "6. atualizar por cima: $(adb install -r -g novo-2.apk 2>&1 | grep -oE 'Success|INSTALL_FAILED[A-Z_]*' | head -1), versão $(sh_ dumpsys package "$PKG" | grep -m1 versionName | tr -d ' '), serviço $(t=$(espera_no_ar 60) && echo "voltou em ${t}s" || echo "NÃO voltou")"
@@ -106,13 +109,13 @@ diz "   registro: $(adb logcat -d -s MesaCertaServico | grep -o 'Serviço inicia
 
 adb reboot; adb wait-for-device; for _ in $(seq 1 90); do [ "$(sh_ getprop sys.boot_completed)" = 1 ] && break; sleep 2; done
 adb root >/dev/null 2>&1; sleep 4; adb wait-for-device
-diz "7. celular reiniciado: $(t=$(espera_no_ar 120) && echo "voltou em ${t}s" || echo "NÃO voltou") | $(adb logcat -d -s MesaCertaServico | grep -o 'Serviço iniciado: [^.]*' | tail -1)"
+diz "7. celular reiniciado: $(t=$(espera_no_ar 300) && echo "voltou em ${t}s" || echo "NÃO voltou") | $(adb logcat -d -s MesaCertaServico | grep -o 'Serviço iniciado: [^.]*' | tail -1)"
 
 # a equipe desliga: tem que ficar desligado
 adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard >/dev/null 2>&1
 adb shell am start -W -n "$PKG/$CLS.MainActivity" >/dev/null 2>&1; sleep 4
 diz "8. botão antes: $(ver_tela botaoLigar)"; tocar "$PKG:id/botaoLigar"; sleep 4
-diz "   botão depois: $(ver_tela botaoLigar) | vigia marcado: $(sh_ dumpsys alarm | grep -c 'CONFERIR')"
+diz "   botão depois: $(ver_tela botaoLigar) | vigia ainda marcado: $(sh_ dumpsys alarm | grep -A4 "Alarm{.* $PKG}" | grep -c 'CONFERIR')"
 adb shell am broadcast -a com.mesacerta.impressora.CONFERIR -n "$PKG/$CLS.ReiniciarReceiver" >/dev/null 2>&1; sleep 45
 diz "   45s depois de desligar, com o vigia chamado: $(no_ar && echo 'LIGOU SOZINHO (errado)' || echo 'continua desligado (certo)')"
 

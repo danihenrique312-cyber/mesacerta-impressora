@@ -102,7 +102,7 @@ class MainActivity : AppCompatActivity() {
         // A impressão devia estar ligada e caiu: abrir o app já liga de novo.
         val ligada = getSharedPreferences(Config.PREF_NOME, Context.MODE_PRIVATE)
             .getBoolean(Config.PREF_SERVICO_ATIVO, false)
-        if (ligada && !ServicoImpressao.rodando) {
+        if (ligada && (!ServicoImpressao.rodando || VigiaServico.usoRestrito(this))) {
             VigiaServico.ligar(this, "o app foi aberto")
             handler.postDelayed({ atualizarBotao() }, 500)
         }
@@ -257,11 +257,14 @@ class MainActivity : AppCompatActivity() {
     /** Mostra se falta liberar a bateria. É o que mais faz o app parar de imprimir. */
     private fun mostrarBateria() {
         val liberada = VigiaServico.bateriaLiberada(this)
-        textoAvisoBateria.text = if (liberada) {
-            "✓ Bateria liberada. O Android não vai fechar o app."
-        } else {
-            "⚠ Falta liberar a bateria. Sem isso, o Android fecha o app depois de um tempo e os " +
-                "pedidos param de sair. Toque no botão e escolha Permitir."
+        textoAvisoBateria.text = when {
+            liberada -> "✓ Bateria liberada. O Android não vai fechar o app."
+            VigiaServico.usoRestrito(this) ->
+                "⚠ A bateria do app está em Restrito, e o Android fecha o app quando ele sai da tela. " +
+                    "Toque no botão, entre em Bateria e escolha Sem restrições."
+            else ->
+                "⚠ Falta liberar a bateria. Sem isso, o Android pode fechar o app e os pedidos param " +
+                    "de sair. Toque no botão e escolha Permitir."
         }
         textoAvisoBateria.setTextColor(if (liberada) 0xFF1F3B2C.toInt() else 0xFFB03030.toInt())
         botaoBateria.visibility = if (liberada) View.GONE else View.VISIBLE

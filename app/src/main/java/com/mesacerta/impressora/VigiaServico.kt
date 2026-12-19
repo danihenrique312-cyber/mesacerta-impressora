@@ -92,7 +92,7 @@ object VigiaServico {
         }
     }
 
-    /** Aviso com som: a impressão parou e só volta com um toque. */
+    /** Aviso com som: a impressão parou (ou vai parar) e só volta com um toque. */
     fun avisarParado(context: Context) {
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -104,7 +104,12 @@ object VigiaServico {
             context, 1, Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val texto = "Os pedidos não estão saindo. Toque aqui para ligar de novo."
+        val texto = if (usoRestrito(context)) {
+            "O celular limitou a bateria do app e os pedidos param de sair. Toque aqui, depois em " +
+                "Liberar bateria, e escolha Sem restrições."
+        } else {
+            "Os pedidos não estão saindo. Toque aqui para ligar de novo."
+        }
         nm.notify(
             NOTIF_PARADO_ID,
             NotificationCompat.Builder(context, CANAL_PARADO)

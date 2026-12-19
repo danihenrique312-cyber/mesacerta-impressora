@@ -40,6 +40,8 @@ class ServicoImpressao : Service() {
         private const val MAX_EVENTOS_PENDENTES = 300
         // Eventos enviados por volta da consulta (para não travar a fila de pedidos).
         private const val EVENTOS_POR_VOLTA = 20
+        // A cada quantas consultas (de 3 em 3 s) confere se o Android não rebaixou o serviço.
+        private const val VOLTAS_POR_CONFERENCIA = 20
         /** Por que o serviço foi ligado (vai no evento "app_iniciou", para o painel de saúde). */
         const val EXTRA_MOTIVO = "motivo"
 
@@ -145,11 +147,13 @@ class ServicoImpressao : Service() {
         Log.i(TAG, detalhe)
         val consulta = Thread {
             registrarEvento("app_iniciou", null, detalhe)
+            var voltas = 0
             // Só uma consulta por vez: se o serviço for ligado de novo, a anterior para aqui.
             while (rodando && threadFila === Thread.currentThread()) {
                 try {
                     consultarFila(desde)
                     enviarEventosPendentes()
+                    if (++voltas % VOLTAS_POR_CONFERENCIA == 0) conferirPrimeiroPlano()
                 } catch (e: Exception) {
                     // Um erro inesperado aqui derrubava o app inteiro. Agora só perde esta volta.
                     Log.e(TAG, "Erro inesperado na consulta", e)
@@ -161,6 +165,20 @@ class ServicoImpressao : Service() {
         // Guarda antes de começar: a consulta confere se ela é a da vez.
         threadFila = consulta
         consulta.start()
+    }
+
+    /**
+     * Com a bateria em "Restrito", o Android tira o serviço do primeiro plano sem avisar: ele
+     * ainda roda uns minutos e depois some. Tenta voltar; se não deixar, avisa a equipe.
+     */
+    private fun conferirPrimeiroPlano() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || foregroundServiceType != 0) return
+        try {
+            iniciarPrimeiroPlano(ultimoStatus)
+        } catch (e: Exception) {
+            Log.w(TAG, "O Android não deixou voltar ao primeiro plano", e)
+        }
+        if (foregroundServiceType == 0) VigiaServico.avisarParado(this) else VigiaServico.tirarAviso(this)
     }
 
     /** Texto do evento "app_iniciou": ajuda a achar de longe por que o app de um cliente cai. */
