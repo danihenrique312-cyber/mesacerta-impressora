@@ -41,7 +41,7 @@ class ServicoImpressao : Service() {
         // Eventos enviados por volta da consulta (para não travar a fila de pedidos).
         private const val EVENTOS_POR_VOLTA = 20
         // A cada quantas consultas (de 3 em 3 s) confere se o Android não rebaixou o serviço.
-        private const val VOLTAS_POR_CONFERENCIA = 20
+        private const val VOLTAS_POR_CONFERENCIA = 10
         /** Por que o serviço foi ligado (vai no evento "app_iniciou", para o painel de saúde). */
         const val EXTRA_MOTIVO = "motivo"
 
@@ -82,6 +82,8 @@ class ServicoImpressao : Service() {
     private var semContato = false
     private var ultimoContatoGravado = 0L
     private var primeiraFalhaEm = 0L
+    // A equipe já foi avisada de que o celular limitou a bateria do app.
+    @Volatile private var avisouLimite = false
 
     override fun onCreate() {
         super.onCreate()
@@ -172,14 +174,19 @@ class ServicoImpressao : Service() {
      * ainda roda uns minutos e depois some. Tenta voltar; se não deixar, avisa a equipe.
      */
     private fun conferirPrimeiroPlano() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || foregroundServiceType != 0) return
+        if (!foraDoPrimeiroPlano() && !avisouLimite) return
         try {
             iniciarPrimeiroPlano(ultimoStatus)
         } catch (e: Exception) {
             Log.w(TAG, "O Android não deixou voltar ao primeiro plano", e)
         }
-        if (foregroundServiceType == 0) VigiaServico.avisarParado(this) else VigiaServico.tirarAviso(this)
+        avisouLimite = foraDoPrimeiroPlano()
+        if (avisouLimite) VigiaServico.avisarParado(this) else VigiaServico.tirarAviso(this)
     }
+
+    private fun foraDoPrimeiroPlano(): Boolean =
+        VigiaServico.usoRestrito(this) ||
+            (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && foregroundServiceType == 0)
 
     /** Texto do evento "app_iniciou": ajuda a achar de longe por que o app de um cliente cai. */
     private fun descreverInicio(motivo: String): String {

@@ -89,7 +89,7 @@ testar() { # nome, apk
   diz "    abrindo o app: serviço $(no_ar && echo no ar || echo parado) | tela: $(ver_tela textoAvisoBateria | cut -c1-60)"
   if tocar "$PKG:id/botaoBateria"; then sleep 4; diz "    botão da bateria abre: $(sh_ dumpsys activity activities | grep -E 'ResumedActivity' | head -1 | sed 's/.*u0 //; s/ .*//')"; tocar "android:id/button1"; sleep 3; fi
   diz "    restrição depois de liberar: $(sh_ cmd appops get "$PKG" RUN_ANY_IN_BACKGROUND | head -1) | na lista livre: $(sh_ dumpsys deviceidle whitelist | grep -c "$PKG")"
-  adb shell cmd appops set "$PKG" RUN_ANY_IN_BACKGROUND allow; adb shell input keyevent KEYCODE_HOME; sleep 75
+  adb shell cmd appops set "$PKG" RUN_ANY_IN_BACKGROUND allow; adb shell input keyevent KEYCODE_HOME; sleep 100
   diz "    tirando a restrição: serviço $(no_ar && echo 'voltou ao normal' || echo 'continua fora') | avisos: $(texto | cut -c1-120)"
 }
 
