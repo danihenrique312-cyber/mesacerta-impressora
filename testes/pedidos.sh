@@ -41,9 +41,10 @@ tocar() { # toca num botão pelo id
     b=$(tr '>' '\n' < /tmp/u.xml | grep "resource-id=\"$1\"" | head -1 | sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/')
     # shellcheck disable=SC2086
     if [ -n "$b" ]; then set -- "$1" $b; adb shell input tap $((($2 + $4) / 2)) $((($3 + $5) / 2)); return 0; fi
-    sleep 1
+    rolar; sleep 1
   done; return 1
 }
+rolar() { adb shell input swipe $((LARG / 2)) $((ALT * 7 / 10)) $((LARG / 2)) $((ALT * 3 / 10)) 300; }
 ver_tela() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull -q /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1; tr '>' '\n' < /tmp/u.xml | grep "resource-id=\"$PKG:id/$1\"" | sed -E "s/.* text=(\"([^\"]*)\"|'([^']*)').*/\2\3/" | head -1; }
 na_frente() { sh_ dumpsys activity activities | grep -E 'ResumedActivity' | head -1 | sed 's/.*u0 //; s/ .*//'; }
 abrir() { adb shell am start -W -n "$PKG/$CLS.MainActivity" >/dev/null 2>&1; }
@@ -72,6 +73,7 @@ adb root >/dev/null 2>&1; sleep 4; adb wait-for-device
 python3 testes/servidor_falso.py & SERVIDOR=$!
 trap 'kill $SERVIDOR 2>/dev/null' EXIT
 sleep 1
+read -r LARG ALT < <(sh_ wm size | grep -oE '[0-9]+x[0-9]+' | tail -1 | tr x ' ')
 diz "Android $(sh_ getprop ro.build.version.release), $APK"
 TEM_BT=$(sh_ pm list features | grep -c 'android.hardware.bluetooth$')
 [ "$TEM_BT" -gt 0 ] && { adb shell svc bluetooth enable >/dev/null 2>&1; sleep 4; }
@@ -110,7 +112,7 @@ confere "   sem aviso nenhum" "" "$(aviso 1003)"
 
 abrir; sleep 4
 tocar "$PKG:id/botaoTeste" || ruim "   não achei o botão de imprimir um teste"
-saiu TESTE 12 "   botão Imprimir um teste"
+saiu TESTE 12 "   botão Imprimir um teste"; sleep 2
 contem "   o papel" "Se este papel saiu inteiro" "$(c "texto?mesa=TESTE" | tr -s ' /' ' ' | cut -c1-140)"; contem "   a tela" "Teste impresso" "$(ver_tela textoStatus)"
 c "modo?impressora=fora" >/dev/null; sleep 1; tocar "$PKG:id/botaoTeste"; sleep 9
 contem "   com a impressora desligada, a tela diz" "O teste não saiu" "$(ver_tela textoStatus)"
