@@ -90,7 +90,7 @@ adb logcat -b all -c
 if [ "$(sh_ getprop ro.build.version.sdk)" -ge 31 ]; then
   adb uninstall "$PKG" >/dev/null 2>&1; adb install "$APK" >/dev/null 2>&1
   abrir; sleep 3
-  for _ in 1 2 3; do case "$(na_frente)" in *[Pp]ermission*) tocar com.android.permissioncontroller:id/permission_deny_button; sleep 2;; esac; done
+  for _ in 1 2 3 4 5 6; do case "$(na_frente)" in *[Pp]ermission*) tocar com.android.permissioncontroller:id/permission_deny_button; sleep 2;; esac; done
   sleep 2; confere "1. recusou as permissões: o app não fecha" "0" "$(travou)"
   contem "   a tela diz o que falta" "Falta permitir o Bluetooth" "$(ver_tela textoPendencia)"
   adb shell input keyevent KEYCODE_HOME; adb logcat -c
@@ -128,12 +128,15 @@ adb shell input keyevent KEYCODE_HOME
 adb logcat -b events -c; c "modo?impressora=fora" >/dev/null
 c "novo?mesa=2" >/dev/null
 contem "4. impressora desligada: avisa" "1 pedido sem imprimir" "$(espera_aviso '1 pedido sem imprimir' 60)"
-sleep 2; confere "   com som" "1" "$(toques)"
+# O celular virtual do Android 10 às vezes liga com todos os avisos mudos: aí não dá para conferir o som.
+sh_ dumpsys notification | grep -q 'mDisableNotificationEffects=true' && MUDO=sim || MUDO=nao
+confere_som() { if [ $MUDO = sim ]; then diz "--      $1: este celular virtual está mudo, não dá para conferir"; else confere "$1" "$2" "$(toques)"; fi; }
+sleep 2; confere_som "   com som" "1"
 diz "   canal: $(sh_ dumpsys notification | grep -m1 "mId='mesacerta_parado'" | grep -oE "mImportance=[0-9]|mSound=[^,]*" | paste -sd' ') | som padrão do celular: $(sh_ settings get system notification_sound) | volume: $(sh_ dumpsys audio | grep -A4 'STREAM_NOTIFICATION' | grep -m1 -oE 'Current:.*' | cut -c1-60) | $(adb logcat -b events -d | grep 'notification_alert' | grep '|1003|' | tail -1 | sed 's/.*notification_alert/notification_alert/' | cut -c1-110)"
 c "novo?mesa=3" >/dev/null
 contem "   mais um pedido" "2 pedidos sem imprimir" "$(espera_aviso '2 pedidos sem imprimir' 30)"
-sleep 2; confere "   toca de novo" "2" "$(toques)"
-sleep 20; confere "   e não fica apitando" "2" "$(toques)"
+sleep 2; confere_som "   toca de novo" "2"
+sleep 20; confere_som "   e não fica apitando" "2"
 c "modo?impressora=ligada" >/dev/null
 saiu 2 140 "   ligaram a impressora: pedido 2"; saiu 3 15 "   pedido 3"
 espera_sem_aviso 10 && certo "   o aviso some" || ruim "   o aviso ficou: $(aviso 1003)"
