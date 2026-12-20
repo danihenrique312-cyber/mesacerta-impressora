@@ -14,6 +14,11 @@ ruim() { diz "FALHOU  $1"; RUINS=$((RUINS + 1)); }
 confere() { if [ "$2" = "$3" ]; then certo "$1"; else ruim "$1 (esperado: $2 | veio: $3)"; fi; }
 contem() { case "$3" in *"$2"*) certo "$1: $3";; *) ruim "$1 (esperado: $2 | veio: $3)";; esac; }
 sh_() { adb shell "$@" 2>/dev/null | tr -d '\r'; }
+firmar() { # o celular virtual às vezes reinicia sozinho logo depois de ligar: espera ele ficar de pé 20 s seguidos
+  local bons=0; for _ in $(seq 1 90); do
+    if adb shell service check settings 2>/dev/null | grep -q ': found' && [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && adb shell pm path android >/dev/null 2>&1; then bons=$((bons + 1)); else bons=0; fi
+    [ $bons -ge 10 ] && return 0; sleep 2
+  done; echo "o celular virtual não firmou"; }
 travou() { adb logcat -d | grep -A2 'FATAL EXCEPTION' | grep -c "Process: $PKG"; } # só conta o nosso app
 porque_travou() { adb logcat -d | grep -A14 'FATAL EXCEPTION' | grep -A12 "Process: $PKG" | grep -vE '^--' | sed -E 's/^[0-9-]+ ([0-9:]+)\.[0-9]+ +[0-9]+ +[0-9]+ /\1 /' | head -9 | cut -c1-200; }
 c() { curl -s "http://127.0.0.1:8099/c/$1"; }
@@ -71,7 +76,7 @@ ligar() { # apk
   adb shell am start-foreground-service -n "$SVC" >/dev/null 2>&1; sleep 8
 }
 
-adb root >/dev/null 2>&1; sleep 4; adb wait-for-device
+adb root >/dev/null 2>&1; sleep 4; adb wait-for-device; firmar
 python3 testes/servidor_falso.py & SERVIDOR=$!
 trap 'kill $SERVIDOR 2>/dev/null' EXIT
 sleep 1

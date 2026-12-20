@@ -9,6 +9,11 @@ SVC=$PKG/$CLS.ServicoImpressao
 SAIDA=""
 diz() { echo "$1"; SAIDA="$SAIDA$1%0A"; }
 sh_() { adb shell "$@" 2>/dev/null | tr -d '\r'; }
+firmar() { # o celular virtual às vezes reinicia sozinho logo depois de ligar: espera ele ficar de pé 20 s seguidos
+  local bons=0; for _ in $(seq 1 90); do
+    if adb shell service check settings 2>/dev/null | grep -q ': found' && [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && adb shell pm path android >/dev/null 2>&1; then bons=$((bons + 1)); else bons=0; fi
+    [ $bons -ge 10 ] && return 0; sleep 2
+  done; echo "o celular virtual não firmou"; }
 travou() { adb logcat -d | grep -A2 'FATAL EXCEPTION' | grep -c "Process: $PKG"; } # só conta o nosso app
 porque_travou() { adb logcat -d | grep -A14 'FATAL EXCEPTION' | grep -A12 "Process: $PKG" | grep -vE '^--' | sed -E 's/^[0-9-]+ ([0-9:]+)\.[0-9]+ +[0-9]+ +[0-9]+ /\1 /' | head -9 | cut -c1-200; }
 
@@ -99,7 +104,7 @@ testar() { # nome, apk
   diz "    avisos: $(texto | cut -c1-120)"
 }
 
-adb root >/dev/null 2>&1; sleep 4; adb wait-for-device
+adb root >/dev/null 2>&1; sleep 4; adb wait-for-device; firmar
 read -r LARG ALT < <(sh_ wm size | grep -oE '[0-9]+x[0-9]+' | tail -1 | tr x ' ')
 diz "Tela ${LARG}x${ALT}. Android $(sh_ getprop ro.build.version.release), $(sh_ getprop ro.product.model)"
 if [ "${COM_ANTIGO:-nao}" = sim ]; then
