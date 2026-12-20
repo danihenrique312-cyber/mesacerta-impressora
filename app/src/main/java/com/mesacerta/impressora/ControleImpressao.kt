@@ -130,8 +130,8 @@ class ControleImpressao(private val relogio: () -> Long = { System.currentTimeMi
     }
 
     /**
-     * Testa a impressora já, sem esperar a hora: abriram o app, ou acabaram de ligar o Bluetooth
-     * (`doZero`: as falhas de antes eram por causa dele e não contam mais).
+     * Testa a impressora já, sem esperar a hora: abriram o app. `doZero`: as falhas de antes não
+     * contam mais (acabaram de ligar o Bluetooth ou a impressão).
      */
     @Synchronized
     fun testarJa(doZero: Boolean = false) {

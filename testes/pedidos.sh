@@ -186,6 +186,11 @@ contem "14. impressora parou no meio: avisa" "parou no meio" "$(espera_aviso 'pa
 c "modo?impressora=ligada" >/dev/null
 saiu 14 60 "    sai de novo, inteiro"
 
+c "modo?impressora=presa" >/dev/null; c "novo?mesa=17" >/dev/null; sleep 10
+adb shell am stopservice -n "$SVC" >/dev/null 2>&1; sleep 15; c "modo?impressora=ligada" >/dev/null
+saiu 17 30 "16. desligaram e ligaram a impressão com um pedido saindo"; sleep 25
+confere "    sai uma vez só" "1" "$(c "papeis?mesa=17")"
+
 if [ "${LONGO:-nao}" = sim ]; then
   c "modo?impressora=fora" >/dev/null; c "novo?mesa=15" >/dev/null; sleep 600
   c "modo?impressora=ligada" >/dev/null

@@ -62,6 +62,23 @@ class ServicoImpressao : Service() {
             private set
         var ultimoStatus = "Iniciando..."
             private set
+
+        // Daqui para baixo vale para o app inteiro, e não só para esta vez que o serviço ligou. Quando
+        // a impressora falha, é comum desligarem e ligarem a impressão: um pedido que ainda estava
+        // saindo não pode entrar de novo na fila, senão sai duas vezes.
+
+        // Imprime um de cada vez (Bluetooth não aceita duas impressões ao mesmo tempo).
+        private val filaImpressao = java.util.concurrent.Executors.newSingleThreadExecutor()
+        // O que já foi tentado, quando tentar de novo e o que foi desistido (ver ControleImpressao).
+        // Conta o tempo pelo relógio que não muda quando alguém acerta a hora do celular.
+        private val controle = ControleImpressao { SystemClock.elapsedRealtime() }
+        // Solicitações manuais já processadas (não repete a mesma).
+        private val solicitacoesVistas = java.util.Collections.synchronizedSet(mutableSetOf<String>())
+        // Eventos que o servidor ainda não confirmou. Quem envia é a thread de consulta.
+        private val eventos = java.util.concurrent.ConcurrentLinkedQueue<EventoPendente>()
+        // Impressora que está com um pedido agora, e desde quando (0 = parada).
+        @Volatile private var emUso: ImpressoraBluetooth? = null
+        @Volatile private var imprimindoDesde = 0L
     }
 
     /** Evento que ainda não foi confirmado pelo servidor. */
@@ -73,21 +90,10 @@ class ServicoImpressao : Service() {
     )
 
     @Volatile private var threadFila: Thread? = null
-    // Imprime um de cada vez (Bluetooth não aceita duas impressões ao mesmo tempo).
-    private val filaImpressao = java.util.concurrent.Executors.newSingleThreadExecutor()
-    // O que já foi tentado, quando tentar de novo e o que foi desistido (ver ControleImpressao).
-    // Conta o tempo pelo relógio que não muda quando alguém acerta a hora do celular.
-    private val controle = ControleImpressao { SystemClock.elapsedRealtime() }
-    // Solicitações manuais já processadas nesta execução (não repete a mesma).
-    private val solicitacoesVistas = java.util.Collections.synchronizedSet(mutableSetOf<String>())
-    // Eventos que o servidor ainda não confirmou. Quem envia é a thread de consulta.
-    private val eventos = java.util.concurrent.ConcurrentLinkedQueue<EventoPendente>()
     private val api = SupabaseApi()
     private var wakeLock: PowerManager.WakeLock? = null
     private var wifiLock: WifiManager.WifiLock? = null
     @Volatile private var impressora: ImpressoraBluetooth? = null
-    // Desde quando a impressora está com um pedido (0 = parada).
-    @Volatile private var imprimindoDesde = 0L
 
     // O que a equipe já foi avisada sobre a impressora (só a thread de consulta mexe aqui).
     private var problemaAvisado: ProblemaImpressora? = null
@@ -130,7 +136,10 @@ class ServicoImpressao : Service() {
                 ACAO_PAPEL_DE_TESTE -> { imprimirTeste(); return START_STICKY }
             }
         }
-        if (!jaRodava) VigiaServico.tirarAvisoImpressora(this) // aviso de antes de reiniciar
+        if (!jaRodava) {
+            VigiaServico.tirarAvisoImpressora(this) // aviso de antes de reiniciar
+            controle.testarJa(doZero = true)
+        }
         segurarAparelhoAcordado()
         // Sem intent: foi o próprio Android que recriou o serviço depois de matar.
         iniciarEscuta(intent?.getStringExtra(EXTRA_MOTIVO) ?: "religado pelo Android")
@@ -318,7 +327,7 @@ class ServicoImpressao : Service() {
         val presa = desdeQuando > 0L && SystemClock.elapsedRealtime() - desdeQuando > IMPRESSAO_PRESA_MS
         if (presa) {
             Log.w(TAG, "A impressão parou no meio, soltando a conexão")
-            impressora?.interromper() // a tentativa termina com erro e entra na espera normal
+            emUso?.interromper() // a tentativa termina com erro e entra na espera normal
         }
 
         val esperando = controle.esperandoImpressora()
@@ -346,14 +355,7 @@ class ServicoImpressao : Service() {
     } catch (e: SecurityException) { false }
 
     /** Põe um pedido na fila de impressão (roda na thread de impressão, um de cada vez). */
-    private fun agendarImpressao(idPedido: String) {
-        try {
-            filaImpressao.execute { processarPedido(idPedido) }
-        } catch (e: java.util.concurrent.RejectedExecutionException) {
-            // Serviço já encerrado: não há o que fazer.
-            controle.liberar(idPedido)
-        }
-    }
+    private fun agendarImpressao(idPedido: String) = filaImpressao.execute { processarPedido(idPedido) }
 
     /**
      * Impressão AUTOMÁTICA de um pedido. Se der certo, marca como impresso. Se falhar,
@@ -409,8 +411,10 @@ class ServicoImpressao : Service() {
 
     /** Manda para a impressora, marcando desde quando (a consulta confere se não parou no meio). */
     private fun imprimir(dados: ByteArray): ResultadoImpressao? {
+        val destino = impressora ?: return null
+        emUso = destino
         imprimindoDesde = SystemClock.elapsedRealtime()
-        return impressora?.imprimir(dados)
+        return destino.imprimir(dados)
     }
 
     /** Papel de teste. Passa pela mesma fila dos pedidos, porque a impressora só aceita um de cada vez. */
@@ -576,6 +580,7 @@ class ServicoImpressao : Service() {
 
     private fun atualizarStatus(status: String) {
         ultimoStatus = status
+        if (!rodando) return // desligaram no meio de uma impressão: não deixa o aviso fixo para trás
         val notif = construirNotificacao(status)
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         nm.notify(Config.NOTIF_ID, notif)
@@ -655,7 +660,6 @@ class ServicoImpressao : Service() {
         super.onDestroy()
         rodando = false
         threadFila?.interrupt()
-        filaImpressao.shutdown()
         try { wakeLock?.release() } catch (e: Exception) { /* ignora */ }
         try { wifiLock?.release() } catch (e: Exception) { /* ignora */ }
         // Não foi a equipe que desligou: o vigia religa daqui a pouco.
