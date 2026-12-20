@@ -6,6 +6,7 @@ import android.bluetooth.BluetoothAdapter
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -300,13 +301,15 @@ class MainActivity : AppCompatActivity() {
         handler.postDelayed({ atualizarBotao() }, 500)
     }
 
+    // O tema pinta todo botão de verde por cima do "background": a cor tem que ir no "tint". Sem isso,
+    // o botão de liberar a bateria ficava com o texto da mesma cor do fundo, invisível.
     private fun atualizarBotao() {
         if (ServicoImpressao.rodando) {
             botaoLigar.text = "DESLIGAR IMPRESSÃO"
-            botaoLigar.setBackgroundColor(0xFFB03030.toInt())
+            botaoLigar.backgroundTintList = ColorStateList.valueOf(0xFFB03030.toInt())
         } else {
             botaoLigar.text = "LIGAR IMPRESSÃO"
-            botaoLigar.setBackgroundColor(0xFF1F3B2C.toInt())
+            botaoLigar.backgroundTintList = ColorStateList.valueOf(0xFF1F3B2C.toInt())
         }
         botaoTeste.visibility = if (ServicoImpressao.rodando) View.VISIBLE else View.GONE
     }
