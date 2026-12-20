@@ -68,9 +68,9 @@ jobs:
             python3 testes/preparar.py impressora; montar 104 falsa.apk
             git checkout -- app
             if [ "${{ inputs.com_antigo }}" = sim ]; then
-              git checkout -q build-44 -- app/src/main
+              rm -rf app/src/main && git checkout -q build-44 -- app/src/main
               python3 testes/preparar.py servidor; python3 testes/preparar.py impressora; montar 44 antiga.apk
-              git checkout -q HEAD -- app/src/main
+              rm -rf app/src/main && git checkout -q HEAD -- app/src/main
             fi
           fi
           rm -f app/chave-release.jks
