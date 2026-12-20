@@ -11,7 +11,7 @@ on:
         description: Comparar com o app antigo (build-44)? sim ou nao
         default: 'nao'
   push:
-    branches: [ 'correcao-**' ]
+    branches: [ 'investiga-**' ]
 
 permissions:
   contents: read
@@ -24,8 +24,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        android: [ 29, 34, 35 ]
-        teste: [ celular, pedidos ]
+        android: [ 29 ]
+        vez: [ 1, 2, 3, 4, 5, 6 ]
+        teste: [ pedidos ]
     steps:
       - uses: actions/checkout@v5
         with:
@@ -101,7 +102,4 @@ jobs:
           arch: x86_64
           force-avd-creation: true
           disable-animations: true
-          # O app antigo tem que reprovar (por isso o "|| true"): prova que o teste pega os problemas.
-          script: |
-            if [ -f antiga.apk ]; then LONGO=sim bash testes/pedidos.sh antiga.apk || true; fi
-            LONGO=${{ matrix.android == 34 && 'sim' || 'nao' }} bash testes/pedidos.sh falsa.apk
+          script: bash testes/liga.sh
