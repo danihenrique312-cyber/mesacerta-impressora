@@ -14,6 +14,8 @@ ruim() { diz "FALHOU  $1"; RUINS=$((RUINS + 1)); }
 confere() { if [ "$2" = "$3" ]; then certo "$1"; else ruim "$1 (esperado: $2 | veio: $3)"; fi; }
 contem() { case "$3" in *"$2"*) certo "$1: $3";; *) ruim "$1 (esperado: $2 | veio: $3)";; esac; }
 sh_() { adb shell "$@" 2>/dev/null | tr -d '\r'; }
+travou() { adb logcat -d | grep -A2 'FATAL EXCEPTION' | grep -c "Process: $PKG"; } # só conta o nosso app
+porque_travou() { adb logcat -d | grep -A14 'FATAL EXCEPTION' | grep -A12 "Process: $PKG" | grep -vE '^--' | sed -E 's/^[0-9-]+ ([0-9:]+)\.[0-9]+ +[0-9]+ +[0-9]+ /\1 /' | head -9 | cut -c1-200; }
 c() { curl -s "http://127.0.0.1:8099/c/$1"; }
 pid() { sh_ pidof "$PKG"; }
 
@@ -84,7 +86,7 @@ if [ "$(sh_ getprop ro.build.version.sdk)" -ge 31 ]; then
   adb uninstall "$PKG" >/dev/null 2>&1; adb install "$APK" >/dev/null 2>&1
   abrir; sleep 3
   for _ in 1 2 3; do case "$(na_frente)" in *[Pp]ermission*) tocar com.android.permissioncontroller:id/permission_deny_button; sleep 2;; esac; done
-  sleep 2; confere "1. recusou as permissões: o app não fecha" "0" "$(adb logcat -d | grep -c 'FATAL EXCEPTION')"
+  sleep 2; confere "1. recusou as permissões: o app não fecha" "0" "$(travou)"
   contem "   a tela diz o que falta" "Falta permitir o Bluetooth" "$(ver_tela textoPendencia)"
   adb shell input keyevent KEYCODE_HOME; adb logcat -c
 fi
@@ -96,7 +98,7 @@ if [ -f real.apk ] && [ "$APK" = falsa.apk ]; then
   c "novo?mesa=R1" >/dev/null
   if [ "$TEM_BT" -gt 0 ]; then a=$(espera_aviso "1 pedido sem imprimir" 240); else a=$(espera_aviso "1 pedido sem imprimir" 60); fi
   contem "2. sem impressora por perto, avisa" "A impressora não responde" "$a"
-  sleep 60; confere "   o app continua o mesmo, sem travar" "$P 0" "$(pid) $(adb logcat -d | grep -c 'FATAL EXCEPTION')"
+  sleep 60; confere "   o app continua o mesmo, sem travar" "$P 0" "$(pid) $(travou)"
   DEPOIS=$(sh_ ls "/proc/$(pid)/fd" | wc -l)
   if [ $((DEPOIS - FDS)) -lt 12 ]; then certo "   conexões que não deram certo são fechadas ($FDS → $DEPOIS arquivos abertos)"; else ruim "   conexões ficando abertas ($FDS → $DEPOIS)"; fi
   diz "   contou ao painel: $(c eventos | grep '^falhou' | head -1 | cut -c1-150)"
@@ -203,7 +205,8 @@ fi
 
 sleep 5; REPETIDOS=$(c ordem | tr ' ' '\n' | sort | uniq -d | paste -sd' ')
 confere "Nenhum pedido saiu duas vezes" "" "$REPETIDOS"
-confere "O app não travou nenhuma vez" "0" "$(adb logcat -d | grep -c 'FATAL EXCEPTION')"
+confere "O app não travou nenhuma vez" "0" "$(travou)"
+[ "$(travou)" -gt 0 ] && diz "   POR QUE TRAVOU: $(porque_travou | paste -sd'~')"
 diz "Ordem em que saíram: $(c ordem)"
 [ "$RUINS" = 0 ] && diz "TUDO CERTO" || diz "$RUINS FALHARAM"
 echo "::notice title=Pedidos no Android $(sh_ getprop ro.build.version.release) ($APK)::$SAIDA"

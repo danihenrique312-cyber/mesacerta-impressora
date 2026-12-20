@@ -9,6 +9,8 @@ SVC=$PKG/$CLS.ServicoImpressao
 SAIDA=""
 diz() { echo "$1"; SAIDA="$SAIDA$1%0A"; }
 sh_() { adb shell "$@" 2>/dev/null | tr -d '\r'; }
+travou() { adb logcat -d | grep -A2 'FATAL EXCEPTION' | grep -c "Process: $PKG"; } # só conta o nosso app
+porque_travou() { adb logcat -d | grep -A14 'FATAL EXCEPTION' | grep -A12 "Process: $PKG" | grep -vE '^--' | sed -E 's/^[0-9-]+ ([0-9:]+)\.[0-9]+ +[0-9]+ +[0-9]+ /\1 /' | head -9 | cut -c1-200; }
 
 no_ar() { sh_ dumpsys activity services "$PKG" | grep -q "isForeground=true"; }
 pid() { sh_ pidof "$PKG"; }
@@ -72,7 +74,9 @@ testar() { # nome, apk
     if t=$(espera_no_ar 100); then diz "4.$v app morto pelo sistema: voltou em ${t}s"; else diz "4.$v app morto pelo sistema: NÃO voltou em 100s"; fi
     sleep 4
   done
-  diz "   erros: $(adb logcat -d | grep -cE 'ForegroundServiceStartNotAllowed')x bloqueio do Android, $(adb logcat -d | grep -c 'FATAL EXCEPTION')x travou | $(texto)"
+  diz "   erros: $(adb logcat -d | grep -cE 'ForegroundServiceStartNotAllowed')x bloqueio do Android, $(travou)x travou | $(texto)"
+  [ "$(travou)" -gt 0 ] && diz "   POR QUE TRAVOU: $(porque_travou | paste -sd'~')"
+  diz "   outros programas do celular que travaram: $(adb logcat -d | grep -A2 'FATAL EXCEPTION' | grep -oE 'Process: [^,]+' | grep -v "$PKG" | sort | uniq -c | paste -sd' ' | cut -c1-160)"
 
   # o serviço é encerrado (limpeza de memória, economia de bateria do fabricante)
   configurar; adb shell am start-foreground-service -n "$SVC" >/dev/null 2>&1; sleep 6
@@ -85,7 +89,7 @@ testar() { # nome, apk
   diz "10. bateria em Restrito: serviço $(no_ar && echo 'continua' || echo 'ENCERRADO pelo Android') | processo $([ -n "$(pid)" ] && echo vivo || echo morto) | $(adb logcat -d | grep -iE 'Stopping service due to app idle|background.restrict|fgs.*(stop|restrict)' | head -1 | cut -c1-120)"
   adb shell am broadcast -a com.mesacerta.impressora.CONFERIR -n "$PKG/$CLS.ReiniciarReceiver" >/dev/null 2>&1; sleep 8
   diz "    o vigia tentou religar $(adb logcat -d -s MesaCertaVigia | grep -c religando)x em 90s"
-  diz "    depois do vigia: serviço $(no_ar && echo no ar || echo parado) | avisos: $(texto | cut -c1-230) | travou $(adb logcat -d | grep -c 'FATAL EXCEPTION')x"
+  diz "    depois do vigia: serviço $(no_ar && echo no ar || echo parado) | avisos: $(texto | cut -c1-230) | travou $(travou)x"
   adb shell am start -W -n "$PKG/$CLS.MainActivity" >/dev/null 2>&1; sleep 5
   diz "    abrindo o app: serviço $(no_ar && echo no ar || echo parado) | tela: $(ver_tela textoAvisoBateria | cut -c1-60)"
   if tocar "$PKG:id/botaoBateria"; then sleep 4; diz "    botão da bateria abre: $(sh_ dumpsys activity activities | grep -E 'ResumedActivity' | head -1 | sed 's/.*u0 //; s/ .*//')"; tocar "android:id/button1"; sleep 3; fi
@@ -126,5 +130,5 @@ diz "   45s depois de desligar, com o vigia chamado: $(no_ar && echo 'LIGOU SOZI
 adb shell dumpsys deviceidle whitelist "-$PKG" >/dev/null 2>&1; adb shell am force-stop "$PKG"; configurar; adb shell input keyevent KEYCODE_HOME; adb logcat -c
 adb shell am start -n "$PKG/$CLS.MainActivity" >/dev/null 2>&1; sleep 6; adb shell input keyevent KEYCODE_HOME; sleep 20
 p1=$(pid); adb shell kill -9 "$p1"; sleep 40
-diz "9. bateria SEM liberar e app morto: serviço $(no_ar && echo 'voltou' || echo 'parado') | $(texto) | travou $(adb logcat -d | grep -c 'FATAL EXCEPTION')x"
+diz "9. bateria SEM liberar e app morto: serviço $(no_ar && echo 'voltou' || echo 'parado') | $(texto) | travou $(travou)x"
 echo "::notice title=Android $(sh_ getprop ro.build.version.release)::$SAIDA"
