@@ -1,7 +1,9 @@
 name: Testar o app num celular virtual
 
-# Bateria, celular parado, app morto pelo sistema, atualização por cima, celular reiniciado e
-# desligar, em 3 versões do Android. Roda quando alguém pede ou num ramo "correcao-...".
+# Dois testes, em 3 versões do Android:
+# - celular: bateria, celular parado, app morto pelo sistema, atualização por cima, reinício, desligar.
+# - pedidos: o pedido do servidor até o papel, com a impressora, o Bluetooth e o servidor falhando.
+# Roda quando alguém pede ou num ramo "correcao-...".
 on:
   workflow_dispatch:
     inputs:
@@ -15,15 +17,19 @@ permissions:
   contents: read
 
 jobs:
-  emulador:
+  testar:
+    name: ${{ matrix.teste }} (Android API ${{ matrix.android }})
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
         android: [ 29, 34, 35 ]
+        teste: [ celular, pedidos ]
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # o app antigo, para comparar, sai da etiqueta build-44
       - uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
@@ -36,28 +42,44 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then echo "$KEYSTORE_BASE64" | base64 -d > app/chave-release.jks; echo "::notice title=Chave::fixa"; else echo "::warning title=Chave::sem chave fixa"; fi
-      - name: Compilar duas versões (a segunda instala por cima da primeira)
+      - name: Testar as regras e compilar
         env:
           KEYSTORE_SENHA: ${{ secrets.KEYSTORE_SENHA }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_SENHA: ${{ secrets.KEY_SENHA }}
         run: |
           chmod +x ./gradlew
-          GITHUB_RUN_NUMBER=101 ./gradlew testDebugUnitTest assembleDebug 2>&1 | tee /tmp/g.txt | tail -40; test ${PIPESTATUS[0]} -eq 0 || { echo "::error title=Compilar::$(grep -E '^e: |error:|FAILED|What went wrong' -A2 /tmp/g.txt | head -20 | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
-          cp app/build/outputs/apk/debug/app-debug.apk novo.apk
-          GITHUB_RUN_NUMBER=102 ./gradlew assembleDebug -q
-          cp app/build/outputs/apk/debug/app-debug.apk novo-2.apk
+          montar() { # número da versão, arquivo, tarefas extras
+            GITHUB_RUN_NUMBER=$1 ./gradlew $3 assembleDebug 2>&1 | tee /tmp/g.txt | tail -40
+            test ${PIPESTATUS[0]} -eq 0 || { echo "::error title=Compilar $2::$(grep -E '^e: |error:|FAILED|AssertionError|What went wrong' -A2 /tmp/g.txt | head -20 | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
+            cp app/build/outputs/apk/debug/app-debug.apk "$2"
+          }
+          montar 101 novo.apk testDebugUnitTest
+          if [ "${{ matrix.teste }}" = celular ]; then
+            montar 102 novo-2.apk
+            for n in 43 44; do curl -sSfL -o antigo-$n.apk https://github.com/${{ github.repository }}/releases/download/build-$n/MesaCerta-Impressora.apk; done
+          else
+            python3 testes/preparar.py servidor; montar 103 real.apk
+            python3 testes/preparar.py impressora; montar 104 falsa.apk
+            git checkout -- app
+            if [ "${{ inputs.com_antigo }}" = sim ]; then
+              git checkout -q build-44 -- app/src/main
+              python3 testes/preparar.py servidor; python3 testes/preparar.py impressora; montar 44 antiga.apk
+              git checkout -q HEAD -- app/src/main
+            fi
+          fi
           rm -f app/chave-release.jks
-          for n in 43 44; do curl -sSfL -o antigo-$n.apk https://github.com/${{ github.repository }}/releases/download/build-$n/MesaCerta-Impressora.apk; done
           S=$(ls -d $ANDROID_HOME/build-tools/* | tail -1)
-          for a in antigo-43 antigo-44 novo novo-2; do echo "$a $($S/apksigner verify --print-certs $a.apk | grep -m1 'SHA-256' | sed 's/.*: //' | cut -c1-16)"; done | tee certs.txt
+          for a in *.apk; do echo "$a $($S/apksigner verify --print-certs $a | grep -m1 'SHA-256' | sed 's/.*: //' | cut -c1-16)"; done | tee certs.txt
           echo "::notice title=Assinaturas::$(sed ':a;N;$!ba;s/\n/%0A/g' certs.txt)"
       - name: Liberar a aceleração do celular virtual
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - uses: reactivecircus/android-emulator-runner@v2
+      - name: Celular
+        if: matrix.teste == 'celular'
+        uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.android }}
           target: google_apis
@@ -65,3 +87,16 @@ jobs:
           force-avd-creation: true
           disable-animations: true
           script: COM_ANTIGO=${{ inputs.com_antigo || 'nao' }} bash testes/emulador.sh
+      - name: Pedidos
+        if: matrix.teste == 'pedidos'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.android }}
+          target: google_apis
+          arch: x86_64
+          force-avd-creation: true
+          disable-animations: true
+          # O app antigo tem que reprovar (por isso o "|| true"): prova que o teste pega os problemas.
+          script: |
+            if [ -f antiga.apk ]; then LONGO=sim bash testes/pedidos.sh antiga.apk || true; fi
+            LONGO=${{ matrix.android == 34 && 'sim' || 'nao' }} bash testes/pedidos.sh falsa.apk
