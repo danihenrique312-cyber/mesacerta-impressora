@@ -34,6 +34,8 @@ object VigiaServico {
     // O Android não deixa acordar mais que uma vez a cada 9 min com o celular parado.
     private const val INTERVALO_MS = 10 * 60_000L
     private const val LOGO_MS = 5_000L
+    // Com a bateria em Restrito não adianta insistir, mas tem que voltar logo depois que liberarem.
+    private const val RESTRITO_MS = 60_000L
     // O serviço pergunta pela fila a cada 3 s. Sem dar sinal por esse tempo, está travado.
     private const val TRAVADO_MS = 5 * 60_000L
     private const val CANAL_PARADO = "mesacerta_parado"
@@ -59,7 +61,12 @@ object VigiaServico {
     /** Marca a próxima conferência. `logo`: daqui a pouco, quando o serviço acabou de cair. */
     fun agendar(context: Context, logo: Boolean = false) {
         val alarmes = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val quando = SystemClock.elapsedRealtime() + if (logo) LOGO_MS else INTERVALO_MS
+        val daquiA = when {
+            usoRestrito(context) -> RESTRITO_MS
+            logo -> LOGO_MS
+            else -> INTERVALO_MS
+        }
+        val quando = SystemClock.elapsedRealtime() + daquiA
         alarmes.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, quando, pendente(context))
     }
 

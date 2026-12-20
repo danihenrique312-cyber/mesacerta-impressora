@@ -50,8 +50,13 @@ jobs:
         run: |
           chmod +x ./gradlew
           montar() { # número da versão, arquivo, tarefas extras
-            GITHUB_RUN_NUMBER=$1 ./gradlew $3 assembleDebug 2>&1 | tee /tmp/g.txt | tail -40
-            test ${PIPESTATUS[0]} -eq 0 || { echo "::error title=Compilar $2::$(grep -E '^e: |error:|FAILED|AssertionError|What went wrong' -A2 /tmp/g.txt | head -20 | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
+            for vez in 1 2 3; do
+              GITHUB_RUN_NUMBER=$1 ./gradlew $3 assembleDebug 2>&1 | tee /tmp/g.txt | tail -40
+              R=${PIPESTATUS[0]}
+              # Às vezes o download das bibliotecas falha por causa da rede: espera e tenta de novo.
+              if [ $R -eq 0 ] || ! grep -q 'Could not resolve' /tmp/g.txt; then break; fi; sleep 20
+            done
+            test $R -eq 0 || { echo "::error title=Compilar $2::$(grep -E '^e: |error:|FAILED|AssertionError|What went wrong' -A2 /tmp/g.txt | head -20 | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
             cp app/build/outputs/apk/debug/app-debug.apk "$2"
           }
           montar 101 novo.apk testDebugUnitTest

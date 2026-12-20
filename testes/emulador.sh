@@ -84,13 +84,15 @@ testar() { # nome, apk
   adb shell cmd appops set "$PKG" RUN_ANY_IN_BACKGROUND ignore; sleep 90
   diz "10. bateria em Restrito: serviço $(no_ar && echo 'continua' || echo 'ENCERRADO pelo Android') | processo $([ -n "$(pid)" ] && echo vivo || echo morto) | $(adb logcat -d | grep -iE 'Stopping service due to app idle|background.restrict|fgs.*(stop|restrict)' | head -1 | cut -c1-120)"
   adb shell am broadcast -a com.mesacerta.impressora.CONFERIR -n "$PKG/$CLS.ReiniciarReceiver" >/dev/null 2>&1; sleep 8
+  diz "    o vigia tentou religar $(adb logcat -d -s MesaCertaVigia | grep -c religando)x em 90s"
   diz "    depois do vigia: serviço $(no_ar && echo no ar || echo parado) | avisos: $(texto | cut -c1-230) | travou $(adb logcat -d | grep -c 'FATAL EXCEPTION')x"
   adb shell am start -W -n "$PKG/$CLS.MainActivity" >/dev/null 2>&1; sleep 5
   diz "    abrindo o app: serviço $(no_ar && echo no ar || echo parado) | tela: $(ver_tela textoAvisoBateria | cut -c1-60)"
   if tocar "$PKG:id/botaoBateria"; then sleep 4; diz "    botão da bateria abre: $(sh_ dumpsys activity activities | grep -E 'ResumedActivity' | head -1 | sed 's/.*u0 //; s/ .*//')"; tocar "android:id/button1"; sleep 3; fi
   diz "    restrição depois de liberar: $(sh_ cmd appops get "$PKG" RUN_ANY_IN_BACKGROUND | head -1) | na lista livre: $(sh_ dumpsys deviceidle whitelist | grep -c "$PKG")"
-  adb shell cmd appops set "$PKG" RUN_ANY_IN_BACKGROUND allow; adb shell input keyevent KEYCODE_HOME; sleep 100
-  diz "    tirando a restrição: serviço $(no_ar && echo 'voltou ao normal' || echo 'continua fora') | avisos: $(texto | cut -c1-120)"
+  adb shell cmd appops set "$PKG" RUN_ANY_IN_BACKGROUND allow; adb shell input keyevent KEYCODE_HOME
+  diz "    tirando a restrição: serviço $(t=$(espera_no_ar 150) && echo "voltou ao normal em ${t}s" || echo 'NÃO voltou em 150s')"; sleep 5
+  diz "    avisos: $(texto | cut -c1-120)"
 }
 
 adb root >/dev/null 2>&1; sleep 4; adb wait-for-device
