@@ -78,14 +78,19 @@ object VigiaServico {
     }
 
     /** O app foi aberto com a impressão ligada: testa a impressora já, se houver pedido esperando. */
-    fun testarImpressora(context: Context) {
+    fun testarImpressora(context: Context) = pedir(context, ServicoImpressao.ACAO_TESTAR)
+
+    /** Botão "Imprimir um teste" da tela do app. */
+    fun imprimirTeste(context: Context) = pedir(context, ServicoImpressao.ACAO_PAPEL_DE_TESTE)
+
+    private fun pedir(context: Context, acao: String) {
         val servico = Intent(context, ServicoImpressao::class.java)
-            .setAction(ServicoImpressao.ACAO_TESTAR)
+            .setAction(acao)
             .putExtra(ServicoImpressao.EXTRA_MOTIVO, "o app foi aberto")
         try {
             ContextCompat.startForegroundService(context, servico)
         } catch (e: Exception) {
-            Log.w(TAG, "Não deu para pedir o teste da impressora", e)
+            Log.w(TAG, "Não deu para falar com o serviço ($acao)", e)
         }
     }
 

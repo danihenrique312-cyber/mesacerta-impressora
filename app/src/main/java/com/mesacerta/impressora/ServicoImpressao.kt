@@ -52,6 +52,8 @@ class ServicoImpressao : Service() {
         const val EXTRA_MOTIVO = "motivo"
         /** O app foi aberto com a impressão ligada: testa a impressora já, sem esperar a hora. */
         const val ACAO_TESTAR = "com.mesacerta.impressora.TESTAR"
+        /** Botão "Imprimir um teste" da tela do app. */
+        const val ACAO_PAPEL_DE_TESTE = "com.mesacerta.impressora.PAPEL_DE_TESTE"
 
         @Volatile var rodando = false
             private set
@@ -122,9 +124,11 @@ class ServicoImpressao : Service() {
         ultimaVoltaEm = SystemClock.elapsedRealtime()
         VigiaServico.tirarAviso(this)
         VigiaServico.agendar(this)
-        if (jaRodava && intent?.action == ACAO_TESTAR && threadFila?.isAlive == true) {
-            controle.testarJa()
-            return START_STICKY
+        if (jaRodava && threadFila?.isAlive == true) {
+            when (intent?.action) {
+                ACAO_TESTAR -> { controle.testarJa(); return START_STICKY }
+                ACAO_PAPEL_DE_TESTE -> { imprimirTeste(); return START_STICKY }
+            }
         }
         if (!jaRodava) VigiaServico.tirarAvisoImpressora(this) // aviso de antes de reiniciar
         segurarAparelhoAcordado()
@@ -407,6 +411,31 @@ class ServicoImpressao : Service() {
     private fun imprimir(dados: ByteArray): ResultadoImpressao? {
         imprimindoDesde = SystemClock.elapsedRealtime()
         return impressora?.imprimir(dados)
+    }
+
+    /** Papel de teste. Passa pela mesma fila dos pedidos, porque a impressora só aceita um de cada vez. */
+    private fun imprimirTeste() {
+        atualizarStatus("Imprimindo o teste...")
+        filaImpressao.execute {
+            try {
+                val slug = getSharedPreferences(Config.PREF_NOME, Context.MODE_PRIVATE)
+                    .getString(Config.PREF_RESTAURANTE_SLUG, "") ?: ""
+                when (val resultado = imprimir(ComandaBuilder.montarTeste(slug))) {
+                    is ResultadoImpressao.Sucesso -> {
+                        controle.impressoraVoltou()
+                        atualizarStatus("Teste impresso ✓")
+                    }
+                    is ResultadoImpressao.Erro ->
+                        atualizarStatus("O teste não saiu: ${resultado.mensagem.substringBefore(" Clássico:")}")
+                    null -> atualizarStatus("Escolha a impressora e ligue a impressão de novo")
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Erro no teste", e)
+                atualizarStatus("O teste não saiu: ${e.message}")
+            } finally {
+                imprimindoDesde = 0L
+            }
+        }
     }
 
     /** Guarda no celular o que já saiu no papel e o servidor ainda não sabe: se o app reiniciar, não sai de novo. */

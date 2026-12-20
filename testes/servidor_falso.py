@@ -176,7 +176,7 @@ def imprimir(conexao):
         texto = re.sub(rb"\x1b@|\x1b[!aEt3M].|\x1d[!V].|\x1c\.", b"", papel, flags=re.S).decode("cp850", "replace")
         mesa = re.search(r"MESA (\S+)", texto)
         with trava:
-            papeis.append((mesa.group(1) if mesa else "?", " / ".join(l.strip() for l in texto.splitlines() if l.strip())))
+            papeis.append((mesa.group(1) if mesa else texto.split()[0], " / ".join(l.strip() for l in texto.splitlines() if l.strip())))
 
 
 def impressora():

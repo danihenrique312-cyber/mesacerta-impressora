@@ -39,6 +39,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var campoSlug: EditText
     private lateinit var campoChave: EditText
     private lateinit var botaoLigar: Button
+    private lateinit var botaoTeste: Button
     private lateinit var textoStatus: TextView
     private lateinit var textoAvisoBateria: TextView
     private lateinit var botaoBateria: Button
@@ -68,6 +69,7 @@ class MainActivity : AppCompatActivity() {
         campoSlug = findViewById(R.id.campoSlug)
         campoChave = findViewById(R.id.campoChave)
         botaoLigar = findViewById(R.id.botaoLigar)
+        botaoTeste = findViewById(R.id.botaoTeste)
         textoStatus = findViewById(R.id.textoStatus)
         textoAvisoBateria = findViewById(R.id.textoAvisoBateria)
         botaoBateria = findViewById(R.id.botaoBateria)
@@ -102,6 +104,8 @@ class MainActivity : AppCompatActivity() {
         }
 
         botaoLigar.setOnClickListener { alternarServico() }
+
+        botaoTeste.setOnClickListener { VigiaServico.imprimirTeste(this) }
 
         botaoBateria.setOnClickListener { abrirConfigBateria() }
 
@@ -304,6 +308,7 @@ class MainActivity : AppCompatActivity() {
             botaoLigar.text = "LIGAR IMPRESSÃO"
             botaoLigar.setBackgroundColor(0xFF1F3B2C.toInt())
         }
+        botaoTeste.visibility = if (ServicoImpressao.rodando) View.VISIBLE else View.GONE
     }
 
     private fun iniciarAtualizacaoStatus() {

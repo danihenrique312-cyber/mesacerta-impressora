@@ -44,7 +44,7 @@ tocar() { # toca num botão pelo id
     sleep 1
   done; return 1
 }
-ver_tela() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull -q /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1; tr '>' '\n' < /tmp/u.xml | grep "resource-id=\"$PKG:id/$1\"" | sed -E 's/.* text="([^"]*)".*/\1/' | head -1; }
+ver_tela() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull -q /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1; tr '>' '\n' < /tmp/u.xml | grep "resource-id=\"$PKG:id/$1\"" | sed -E "s/.* text=(\"([^\"]*)\"|'([^']*)').*/\2\3/" | head -1; }
 na_frente() { sh_ dumpsys activity activities | grep -E 'ResumedActivity' | head -1 | sed 's/.*u0 //; s/ .*//'; }
 abrir() { adb shell am start -W -n "$PKG/$CLS.MainActivity" >/dev/null 2>&1; }
 
@@ -108,6 +108,14 @@ saiu 1 20 "3. pedido normal"
 sleep 3; confere "   o painel sabe que saiu" "impresso" "$(c "pedido?mesa=1")"
 confere "   sem aviso nenhum" "" "$(aviso 1003)"
 
+abrir; sleep 4
+tocar "$PKG:id/botaoTeste" || ruim "   não achei o botão de imprimir um teste"
+saiu TESTE 12 "   botão Imprimir um teste"
+contem "   o papel" "Se este papel saiu inteiro" "$(c "texto?mesa=TESTE" | tr -s ' /' ' ' | cut -c1-140)"; contem "   a tela" "Teste impresso" "$(ver_tela textoStatus)"
+c "modo?impressora=fora" >/dev/null; sleep 1; tocar "$PKG:id/botaoTeste"; sleep 9
+contem "   com a impressora desligada, a tela diz" "O teste não saiu" "$(ver_tela textoStatus)"
+adb shell input keyevent KEYCODE_HOME
+
 adb logcat -b events -c; c "modo?impressora=fora" >/dev/null
 c "novo?mesa=2" >/dev/null
 contem "4. impressora desligada: avisa" "1 pedido sem imprimir" "$(espera_aviso '1 pedido sem imprimir' 60)"
@@ -151,7 +159,8 @@ c "modo?impressora=ligada" >/dev/null; c "reimprimir?mesa=9" >/dev/null
 saiu 9 15 "10. reimpressão pelo painel"; sleep 30
 
 c "modo?impressora=fora" >/dev/null; c "novo?mesa=10" >/dev/null; sleep 5; c "novo?mesa=11" >/dev/null; sleep 40
-c "cancelar?mesa=10" >/dev/null; c "modo?impressora=ligada" >/dev/null
+c "cancelar?mesa=10" >/dev/null; sleep 8 # se ele estivesse sendo testado bem nessa hora, ainda sairia
+c "modo?impressora=ligada" >/dev/null
 saiu 11 140 "11. cancelaram um pedido que esperava: o outro"; sleep 3
 confere "    o cancelado não sai" "0" "$(c "papeis?mesa=10")"
 

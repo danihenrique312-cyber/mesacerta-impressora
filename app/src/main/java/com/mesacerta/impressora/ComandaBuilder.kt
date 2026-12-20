@@ -142,6 +142,25 @@ object ComandaBuilder {
         return out.toByteArray()
     }
 
+    /** Papel de teste, pedido na tela do app: mostra se a impressora, o tamanho da letra e os acentos estão certos. */
+    fun montarTeste(restaurante: String): ByteArray {
+        val out = Saida(letraGrande)
+        iniciarImpressora(out)
+        out.write(byteArrayOf(ESC.toByte(), 'a'.code.toByte(), 1))
+        tamanho(out, TITULO)
+        escreverLinha(out, "TESTE")
+        tamanho(out, NORMAL)
+        escreverLinha(out, restaurante)
+        escreverLinha(out, "-".repeat(out.colunas))
+        escreverLinha(out, "Se este papel saiu inteiro, a impressora está pronta.")
+        escreverLinha(out, "Açaí, pão, café")
+        escreverLinha(out, "-".repeat(out.colunas))
+        escreverLinha(out, horarioAgora())
+        out.write("\n\n\n".toByteArray(Charsets.ISO_8859_1))
+        out.write(byteArrayOf(GS.toByte(), 'V'.code.toByte(), 0x00))
+        return out.toByteArray()
+    }
+
     private fun horaDoPedido(criadoEmIso: String): String =
         lerIsoUtc(criadoEmIso)?.let { SimpleDateFormat("HH:mm", Locale.US).format(Date(it)) } ?: ""
 
