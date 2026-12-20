@@ -23,6 +23,9 @@ import androidx.core.content.ContextCompat
  * não deixar religar (acontece quando a bateria não foi liberada), aparece um aviso com som
  * no celular, e tocar nele liga de novo.
  */
+/** Por que os pedidos não saem, com o app funcionando. */
+enum class ProblemaImpressora { BLUETOOTH_DESLIGADO, NAO_RESPONDE, PAROU_NO_MEIO }
+
 object VigiaServico {
 
     const val ACAO_CONFERIR = "com.mesacerta.impressora.CONFERIR"
@@ -35,6 +38,7 @@ object VigiaServico {
     private const val TRAVADO_MS = 5 * 60_000L
     private const val CANAL_PARADO = "mesacerta_parado"
     private const val NOTIF_PARADO_ID = 1002
+    private const val NOTIF_IMPRESSORA_ID = 1003
 
     /** O Android está proibido de fechar o app para economizar bateria? */
     fun bateriaLiberada(context: Context): Boolean =
@@ -63,6 +67,19 @@ object VigiaServico {
     fun cancelar(context: Context) {
         (context.getSystemService(Context.ALARM_SERVICE) as AlarmManager).cancel(pendente(context))
         tirarAviso(context)
+        tirarAvisoImpressora(context)
+    }
+
+    /** O app foi aberto com a impressão ligada: testa a impressora já, se houver pedido esperando. */
+    fun testarImpressora(context: Context) {
+        val servico = Intent(context, ServicoImpressao::class.java)
+            .setAction(ServicoImpressao.ACAO_TESTAR)
+            .putExtra(ServicoImpressao.EXTRA_MOTIVO, "o app foi aberto")
+        try {
+            ContextCompat.startForegroundService(context, servico)
+        } catch (e: Exception) {
+            Log.w(TAG, "Não deu para pedir o teste da impressora", e)
+        }
     }
 
     /** Religa o serviço se ele devia estar ligado e não está (ou travou). */
@@ -94,40 +111,67 @@ object VigiaServico {
 
     /** Aviso com som: a impressão parou (ou vai parar) e só volta com um toque. */
     fun avisarParado(context: Context) {
-        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val canal = NotificationChannel(CANAL_PARADO, "Impressão parou", NotificationManager.IMPORTANCE_HIGH)
-            canal.description = "Avisa quando o celular para de imprimir os pedidos"
-            nm.createNotificationChannel(canal)
-        }
-        val abrir = PendingIntent.getActivity(
-            context, 1, Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
         val texto = if (usoRestrito(context)) {
             "O celular limitou a bateria do app e os pedidos param de sair. Toque aqui, depois em " +
                 "Liberar bateria, e escolha Sem restrições."
         } else {
             "Os pedidos não estão saindo. Toque aqui para ligar de novo."
         }
+        // Toca uma vez só; não fica apitando de madrugada.
+        avisar(context, NOTIF_PARADO_ID, "A impressão parou", texto, tocarDeNovo = false)
+    }
+
+    /** O app está ligado, mas a impressora (ou o Bluetooth) não deixa os pedidos saírem. */
+    fun avisarImpressora(context: Context, problema: ProblemaImpressora, pedidos: Int, tocar: Boolean) {
+        val semImprimir = if (pedidos == 1) "1 pedido sem imprimir" else "$pedidos pedidos sem imprimir"
+        val (titulo, texto) = when (problema) {
+            ProblemaImpressora.BLUETOOTH_DESLIGADO ->
+                (if (pedidos > 0) semImprimir else "Ligue o Bluetooth") to
+                    "O Bluetooth do celular está desligado, e sem ele os pedidos não saem na impressora. Toque aqui para ligar."
+            ProblemaImpressora.PAROU_NO_MEIO ->
+                "A impressora parou no meio" to
+                    "Confira o papel e a tampa. O pedido vai sair de novo, do começo."
+            ProblemaImpressora.NAO_RESPONDE ->
+                semImprimir to
+                    "A impressora não responde. Confira se ela está ligada, com bateria e perto do celular. " +
+                    "Quando ela voltar, sai tudo sozinho. Toque aqui para tentar agora."
+        }
+        avisar(context, NOTIF_IMPRESSORA_ID, titulo, texto, tocarDeNovo = tocar)
+    }
+
+    private fun avisar(context: Context, id: Int, titulo: String, texto: String, tocarDeNovo: Boolean) {
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val canal = NotificationChannel(CANAL_PARADO, "Impressão parou", NotificationManager.IMPORTANCE_HIGH)
+            canal.description = "Avisa quando os pedidos param de sair na impressora"
+            nm.createNotificationChannel(canal)
+        }
+        val abrir = PendingIntent.getActivity(
+            context, 1, Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
         nm.notify(
-            NOTIF_PARADO_ID,
+            id,
             NotificationCompat.Builder(context, CANAL_PARADO)
-                .setContentTitle("A impressão parou")
+                .setContentTitle(titulo)
                 .setContentText(texto)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(texto))
                 .setSmallIcon(android.R.drawable.stat_notify_error)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setCategory(NotificationCompat.CATEGORY_ERROR)
                 .setAutoCancel(true)
-                .setOnlyAlertOnce(true) // toca uma vez; não fica apitando de madrugada
+                .setOnlyAlertOnce(!tocarDeNovo)
                 .setContentIntent(abrir)
                 .build()
         )
     }
 
-    fun tirarAviso(context: Context) {
-        (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancel(NOTIF_PARADO_ID)
+    fun tirarAviso(context: Context) = tirar(context, NOTIF_PARADO_ID)
+
+    fun tirarAvisoImpressora(context: Context) = tirar(context, NOTIF_IMPRESSORA_ID)
+
+    private fun tirar(context: Context, id: Int) {
+        (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancel(id)
     }
 
     private fun pendente(context: Context): PendingIntent = PendingIntent.getBroadcast(

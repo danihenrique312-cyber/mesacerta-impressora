@@ -23,9 +23,8 @@
     <!-- Manter rodando com a tela apagada -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
-    <!-- Sem esta, a tela "Configurar bateria" fecha sozinha, sem avisar: o Android só mostra o
-         pedido para apps que a declaram. E sem a bateria liberada ele corta a internet do app
-         com o celular parado, fecha o serviço e não deixa religar. -->
+    <!-- Sem esta, o botão "Liberar bateria" não abre nada: o Android só mostra o pedido para apps
+         que a declaram. Com a bateria liberada, o celular não encerra o app para economizar. -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <!-- O Android 14 exige uma destas para o serviço do tipo "connectedDevice". A do Bluetooth

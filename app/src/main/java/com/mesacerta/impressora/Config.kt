@@ -24,6 +24,8 @@ object Config {
     // Hora (em ms) do último contato bem-sucedido com o servidor. Usada ao reiniciar o app
     // para retomar de onde parou, sem deixar pedido sem imprimir.
     const val PREF_ULTIMO_CONTATO_MS = "ultimo_contato_ms"
+    // Pedidos que saíram no papel e o servidor ainda não confirmou (ver ServicoImpressao).
+    const val PREF_SEM_CONFIRMAR = "impressos_sem_confirmar"
 
     // Canal de notificação do serviço em primeiro plano
     const val CANAL_ID = "mesacerta_impressao"

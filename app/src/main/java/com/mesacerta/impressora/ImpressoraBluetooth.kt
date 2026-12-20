@@ -26,8 +26,9 @@ class ImpressoraBluetooth(
         private val SPP_UUID: UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
     }
 
-    private var socket: BluetoothSocket? = null
-    private var saida: OutputStream? = null
+    // Outra thread pode fechar os dois (ver interromper).
+    @Volatile private var socket: BluetoothSocket? = null
+    @Volatile private var saida: OutputStream? = null
 
     @SuppressLint("MissingPermission")
     fun imprimir(dados: ByteArray): ResultadoImpressao = imprimirVarias(listOf(dados))
@@ -144,13 +145,14 @@ class ImpressoraBluetooth(
         for ((nomeTentativa, criarSocket) in tentativas) {
             try {
                 val novoSocket = criarSocket()
+                socket = novoSocket
                 novoSocket.connect()
                 // Deu certo — usa esse socket e para de tentar
-                socket = novoSocket
-                saida = socket?.outputStream
+                saida = novoSocket.outputStream
                 Log.i(TAG, "Conectou usando: $nomeTentativa")
                 return
             } catch (e: Exception) {
+                fechar() // o Android pede para fechar a conexão que não deu certo
                 val motivo = e.message ?: e.javaClass.simpleName
                 Log.w(TAG, "Tentativa \"$nomeTentativa\" falhou: $motivo", e)
                 erros.add("$nomeTentativa: $motivo")
@@ -182,12 +184,15 @@ class ImpressoraBluetooth(
         return metodo.invoke(dispositivo, canal) as BluetoothSocket
     }
 
+    /**
+     * Solta uma impressão que parou no meio (sem papel, tampa aberta): com a conexão fechada, o
+     * envio que estava esperando termina com erro. Pode ser chamado de outra thread.
+     */
+    fun interromper() = fechar()
+
     private fun fechar() {
-        try {
-            saida?.close()
-            socket?.close()
-        } catch (e: Exception) {
-            Log.w(TAG, "Erro ao fechar conexão", e)
+        for (conexao in listOf<java.io.Closeable?>(saida, socket)) {
+            try { conexao?.close() } catch (e: Exception) { Log.w(TAG, "Erro ao fechar conexão", e) }
         }
         saida = null
         socket = null

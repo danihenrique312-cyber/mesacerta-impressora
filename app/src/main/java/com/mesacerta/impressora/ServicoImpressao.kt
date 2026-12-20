@@ -7,6 +7,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.bluetooth.BluetoothAdapter
 import android.content.Context
 import android.content.Intent
 import android.net.wifi.WifiManager
@@ -21,8 +22,8 @@ import org.json.JSONObject
 /**
  * O coração do app: fica rodando SEMPRE em segundo plano.
  * - Escuta pedidos novos no banco (mesmo com a tela apagada) e imprime sozinho.
- *   Se a impressora falhar, tenta de novo com espera crescente. Se desistir, o pedido
- *   continua "sem impressão" no painel, e dá pra reimprimir de lá.
+ *   Se a impressora falhar, avisa com som e continua tentando por 3 horas (as regras estão
+ *   no ControleImpressao). Se desistir, o pedido continua "sem impressão" no painel.
  * - Escuta solicitações de impressão manual vindas do site (imprimir comanda
  *   completa, ou reimprimir um pedido específico que não saiu)
  * - Manda ao servidor o que aconteceu (imprimiu, falhou, perdeu a conexão...), para o
@@ -42,8 +43,15 @@ class ServicoImpressao : Service() {
         private const val EVENTOS_POR_VOLTA = 20
         // A cada quantas consultas (de 3 em 3 s) confere se o Android não rebaixou o serviço.
         private const val VOLTAS_POR_CONFERENCIA = 10
+        // Pedido mais antigo que isso não entra na fila, mesmo com o app ligado há dias.
+        private const val JANELA_MAXIMA_MS = 12L * HORA_MS
+        // Uma impressão normal leva segundos, e uma tentativa com a impressora fora, até 1 min e
+        // meio. Passou disso, ela parou no meio (sem papel, tampa aberta) e prende a fila.
+        private const val IMPRESSAO_PRESA_MS = 3L * MINUTO_MS
         /** Por que o serviço foi ligado (vai no evento "app_iniciou", para o painel de saúde). */
         const val EXTRA_MOTIVO = "motivo"
+        /** O app foi aberto com a impressão ligada: testa a impressora já, sem esperar a hora. */
+        const val ACAO_TESTAR = "com.mesacerta.impressora.TESTAR"
 
         @Volatile var rodando = false
             private set
@@ -66,7 +74,8 @@ class ServicoImpressao : Service() {
     // Imprime um de cada vez (Bluetooth não aceita duas impressões ao mesmo tempo).
     private val filaImpressao = java.util.concurrent.Executors.newSingleThreadExecutor()
     // O que já foi tentado, quando tentar de novo e o que foi desistido (ver ControleImpressao).
-    private val controle = ControleImpressao()
+    // Conta o tempo pelo relógio que não muda quando alguém acerta a hora do celular.
+    private val controle = ControleImpressao { SystemClock.elapsedRealtime() }
     // Solicitações manuais já processadas nesta execução (não repete a mesma).
     private val solicitacoesVistas = java.util.Collections.synchronizedSet(mutableSetOf<String>())
     // Eventos que o servidor ainda não confirmou. Quem envia é a thread de consulta.
@@ -74,7 +83,14 @@ class ServicoImpressao : Service() {
     private val api = SupabaseApi()
     private var wakeLock: PowerManager.WakeLock? = null
     private var wifiLock: WifiManager.WifiLock? = null
-    private var impressora: ImpressoraBluetooth? = null
+    @Volatile private var impressora: ImpressoraBluetooth? = null
+    // Desde quando a impressora está com um pedido (0 = parada).
+    @Volatile private var imprimindoDesde = 0L
+
+    // O que a equipe já foi avisada sobre a impressora (só a thread de consulta mexe aqui).
+    private var problemaAvisado: ProblemaImpressora? = null
+    private var pedidosAvisados = 0
+    private var bluetoothEstavaDesligado = false
 
     // Estado da consulta ao servidor (só a thread de consulta mexe aqui).
     private var ultimoOk = false
@@ -91,11 +107,12 @@ class ServicoImpressao : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val jaRodava = rodando
         try {
-            iniciarPrimeiroPlano("Ativo — aguardando pedidos")
+            iniciarPrimeiroPlano(if (jaRodava) ultimoStatus else "Ativo — aguardando pedidos")
         } catch (e: Exception) {
-            // O Android 12 ou mais novo não deixa o serviço voltar sozinho se a bateria não foi
-            // liberada. Sem este catch o app travava aqui, e a impressão parava sem ninguém saber.
+            // Do Android 12 em diante, ele pode proibir o serviço de voltar em segundo plano. Aí a
+            // equipe precisa saber, e o app não pode travar.
             Log.e(TAG, "O Android não deixou o serviço voltar", e)
             VigiaServico.avisarParado(this)
             stopSelf()
@@ -105,6 +122,11 @@ class ServicoImpressao : Service() {
         ultimaVoltaEm = SystemClock.elapsedRealtime()
         VigiaServico.tirarAviso(this)
         VigiaServico.agendar(this)
+        if (jaRodava && intent?.action == ACAO_TESTAR && threadFila?.isAlive == true) {
+            controle.testarJa()
+            return START_STICKY
+        }
+        if (!jaRodava) VigiaServico.tirarAvisoImpressora(this) // aviso de antes de reiniciar
         segurarAparelhoAcordado()
         // Sem intent: foi o próprio Android que recriou o serviço depois de matar.
         iniciarEscuta(intent?.getStringExtra(EXTRA_MOTIVO) ?: "religado pelo Android")
@@ -133,16 +155,13 @@ class ServicoImpressao : Service() {
         }
         api.configurar(slug, chave)
 
-        // De onde olhar os pedidos: desde o último contato com o servidor (com 1 min de folga),
-        // no máximo 3 h para trás. Na primeira vez, só os últimos 2 min, para não despejar histórico.
+        // De onde olhar os pedidos: as últimas 3 h. Antes era desde o último contato com o servidor,
+        // e quem reiniciava o app para a impressora voltar perdia os pedidos que estavam esperando.
+        // Na primeira vez, só os últimos 2 min, para não despejar histórico.
         val agora = System.currentTimeMillis()
-        val ultimoContato = prefs.getLong(Config.PREF_ULTIMO_CONTATO_MS, 0L)
-        val inicio = if (ultimoContato <= 0L) {
-            agora - 2 * MINUTO_MS
-        } else {
-            maxOf(ultimoContato - MINUTO_MS, agora - 3 * HORA_MS)
-        }
-        val desde = formatarIsoUtc(inicio)
+        val primeiraVez = prefs.getLong(Config.PREF_ULTIMO_CONTATO_MS, 0L) <= 0L
+        val inicio = agora - if (primeiraVez) 2 * MINUTO_MS else ControleImpressao.PRAZO_MS
+        controle.lembrarImpressos(prefs.getStringSet(Config.PREF_SEM_CONFIRMAR, null) ?: emptySet())
 
         threadFila?.interrupt()
         val detalhe = descreverInicio(motivo)
@@ -153,7 +172,8 @@ class ServicoImpressao : Service() {
             // Só uma consulta por vez: se o serviço for ligado de novo, a anterior para aqui.
             while (rodando && threadFila === Thread.currentThread()) {
                 try {
-                    consultarFila(desde)
+                    consultarFila(inicio)
+                    conferirImpressora()
                     enviarEventosPendentes()
                     if (++voltas % VOLTAS_POR_CONFERENCIA == 0) conferirPrimeiroPlano()
                 } catch (e: Exception) {
@@ -197,7 +217,7 @@ class ServicoImpressao : Service() {
             VigiaServico.usoRestrito(this) -> "bateria RESTRITA"
             VigiaServico.bateriaLiberada(this) -> "bateria liberada"
             else -> "bateria SEM liberar"
-        }
+        } + if (bluetoothDesligado()) ", Bluetooth DESLIGADO" else ""
         val queda = ultimaQueda()?.let { ". Antes: $it" } ?: ""
         return "Serviço iniciado: $motivo. Versão $versao, Android ${Build.VERSION.RELEASE}, " +
             "${Build.MANUFACTURER} ${Build.MODEL}, $bateria$queda"
@@ -227,7 +247,8 @@ class ServicoImpressao : Service() {
     }
 
     /** Uma volta da consulta: pergunta ao servidor o que há para imprimir e agenda o que for preciso. */
-    private fun consultarFila(desde: String) {
+    private fun consultarFila(inicio: Long) {
+        val desde = formatarIsoUtc(maxOf(inicio, System.currentTimeMillis() - JANELA_MAXIMA_MS))
         val (acesso, fila) = api.buscarFila(desde, controle.ignorados())
         when (acesso) {
             is SupabaseApi.ResultadoAcesso.Ok -> {
@@ -240,7 +261,7 @@ class ServicoImpressao : Service() {
                 registrarContato()
                 if (!ultimoOk) atualizarStatus("Conectado, aguardando pedidos")
                 ultimoOk = true
-                fila?.pedidos?.forEach { id -> if (controle.podeAgendar(id)) agendarImpressao(id) }
+                fila?.let { controle.escolher(it.pedidos).forEach(::agendarImpressao) }
                 fila?.solicitacoes?.forEach { sol ->
                     if (solicitacoesVistas.add("s:" + sol.optString("id"))) processarSolicitacao(sol)
                 }
@@ -280,9 +301,48 @@ class ServicoImpressao : Service() {
             .apply()
     }
 
+    /**
+     * Os pedidos não estão saindo por causa da impressora? Avisa a equipe com som, e de novo a cada
+     * pedido que se junta. Antes o app só escrevia na notificação silenciosa, e ninguém via.
+     */
+    private fun conferirImpressora() {
+        val semBluetooth = bluetoothDesligado()
+        if (bluetoothEstavaDesligado && !semBluetooth) controle.testarJa(doZero = true) // acabaram de ligar
+        bluetoothEstavaDesligado = semBluetooth
+
+        val desdeQuando = imprimindoDesde
+        val presa = desdeQuando > 0L && SystemClock.elapsedRealtime() - desdeQuando > IMPRESSAO_PRESA_MS
+        if (presa) {
+            Log.w(TAG, "A impressão parou no meio, soltando a conexão")
+            impressora?.interromper() // a tentativa termina com erro e entra na espera normal
+        }
+
+        val esperando = controle.esperandoImpressora()
+        val problema = when {
+            semBluetooth -> ProblemaImpressora.BLUETOOTH_DESLIGADO
+            presa -> ProblemaImpressora.PAROU_NO_MEIO
+            // Uma falha sozinha costuma ser passageira: avisa da segunda em diante.
+            esperando > 0 && controle.falhasSeguidas() >= 2 -> ProblemaImpressora.NAO_RESPONDE
+            // Parou no meio: o aviso fica até o pedido sair.
+            problemaAvisado == ProblemaImpressora.PAROU_NO_MEIO && (esperando > 0 || desdeQuando > 0L) -> problemaAvisado
+            else -> null
+        }
+        if (problema == null) {
+            if (problemaAvisado != null) VigiaServico.tirarAvisoImpressora(this)
+        } else if (problema != problemaAvisado || esperando != pedidosAvisados) {
+            val tocar = problema != problemaAvisado || esperando > pedidosAvisados
+            VigiaServico.avisarImpressora(this, problema, esperando, tocar)
+        }
+        problemaAvisado = problema
+        pedidosAvisados = if (problema == null) 0 else esperando
+    }
+
+    private fun bluetoothDesligado(): Boolean = try {
+        BluetoothAdapter.getDefaultAdapter()?.isEnabled == false
+    } catch (e: SecurityException) { false }
+
     /** Põe um pedido na fila de impressão (roda na thread de impressão, um de cada vez). */
     private fun agendarImpressao(idPedido: String) {
-        controle.agendado(idPedido)
         try {
             filaImpressao.execute { processarPedido(idPedido) }
         } catch (e: java.util.concurrent.RejectedExecutionException) {
@@ -298,6 +358,7 @@ class ServicoImpressao : Service() {
     private fun processarPedido(idPedido: String) {
         var rotulo: String? = null
         try {
+            if (controle.jaConcluido(idPedido)) return // reimpresso pelo painel enquanto esperava a vez
             if (controle.jaImpresso(idPedido)) {
                 // Já saiu na impressora numa tentativa anterior: só falta o servidor confirmar.
                 confirmarImpressao(idPedido, null)
@@ -318,40 +379,60 @@ class ServicoImpressao : Service() {
             rotulo = nomePedido
 
             val dados = ComandaBuilder.montarComanda(pedido)
-            when (val resultado = impressora?.imprimir(dados)) {
+            when (val resultado = imprimir(dados)) {
                 is ResultadoImpressao.Sucesso -> {
                     Log.i(TAG, "Pedido ${pedido.id} impresso com sucesso")
                     controle.marcarImpresso(idPedido)
+                    guardarSemConfirmar()
                     registrarEvento("imprimiu", idPedido, nomePedido)
                     atualizarStatus("Última impressão: $nomePedido ✓")
                     confirmarImpressao(idPedido, nomePedido)
                 }
                 is ResultadoImpressao.Erro -> {
                     Log.e(TAG, "Erro ao imprimir: ${resultado.mensagem}")
-                    falhouImpressao(idPedido, rotulo, resultado.mensagem)
+                    falhouImpressao(idPedido, rotulo, resultado.mensagem, daImpressora = true)
                 }
-                null -> falhouImpressao(idPedido, rotulo, "impressora não configurada")
+                null -> falhouImpressao(idPedido, rotulo, "impressora não configurada", daImpressora = true)
             }
         } catch (e: Exception) {
             Log.e(TAG, "Erro ao processar pedido", e)
-            falhouImpressao(idPedido, rotulo, e.message?.take(120) ?: "erro inesperado")
+            falhouImpressao(idPedido, rotulo, e.message?.take(120) ?: "erro inesperado", daImpressora = false)
         } finally {
+            imprimindoDesde = 0L
             controle.liberar(idPedido)
         }
     }
 
+    /** Manda para a impressora, marcando desde quando (a consulta confere se não parou no meio). */
+    private fun imprimir(dados: ByteArray): ResultadoImpressao? {
+        imprimindoDesde = SystemClock.elapsedRealtime()
+        return impressora?.imprimir(dados)
+    }
+
+    /** Guarda no celular o que já saiu no papel e o servidor ainda não sabe: se o app reiniciar, não sai de novo. */
+    private fun guardarSemConfirmar() {
+        getSharedPreferences(Config.PREF_NOME, Context.MODE_PRIVATE)
+            .edit().putStringSet(Config.PREF_SEM_CONFIRMAR, controle.semConfirmar()).commit()
+    }
+
     /** Uma tentativa de impressão falhou: registra, agenda a próxima ou desiste. */
-    private fun falhouImpressao(idPedido: String, rotulo: String?, motivo: String) {
+    private fun falhouImpressao(idPedido: String, rotulo: String?, motivo: String, daImpressora: Boolean) {
         val quem = rotulo ?: "Pedido"
-        when (val decisao = controle.registrarFalha(idPedido)) {
+        when (val decisao = controle.registrarFalha(idPedido, daImpressora)) {
             is ControleImpressao.DepoisDaFalha.Tentar -> {
                 val esperaSeg = decisao.esperaMs / 1000
-                registrarEvento(
-                    "falhou",
-                    idPedido,
-                    "$quem: tentativa ${decisao.tentativa} de ${ControleImpressao.MAX_TENTATIVAS} falhou ($motivo). Nova tentativa em $esperaSeg s."
-                )
-                atualizarStatus("Não consegui imprimir ($motivo). Tentando de novo.")
+                // Com a impressora fora por muito tempo, conta ao painel só de vez em quando.
+                val seguidas = if (daImpressora) controle.falhasSeguidas() else decisao.tentativa
+                if (decisao.tentativa == 1 || seguidas <= 5 || seguidas % 4 == 0) {
+                    registrarEvento(
+                        "falhou",
+                        idPedido,
+                        "$quem: tentativa ${decisao.tentativa} falhou ($motivo). Nova tentativa em $esperaSeg s."
+                    )
+                }
+                val esperando = controle.esperandoImpressora()
+                val quantos = if (esperando > 1) "$esperando pedidos esperando. " else ""
+                atualizarStatus("${quantos}Não consegui imprimir (${motivo.substringBefore(" Clássico:")}). Tentando de novo.")
             }
             is ControleImpressao.DepoisDaFalha.Desistir -> {
                 registrarEvento(
@@ -368,6 +449,7 @@ class ServicoImpressao : Service() {
     private fun confirmarImpressao(idPedido: String, nomePedido: String?) {
         if (api.marcarPedidoImpresso(idPedido)) {
             controle.concluir(idPedido)
+            guardarSemConfirmar()
         } else if (controle.adiarConfirmacao(idPedido)) {
             registrarEvento(
                 "marcacao_falhou",
@@ -386,17 +468,11 @@ class ServicoImpressao : Service() {
             val solicitacaoId = registro.optString("id")
             try {
                 val tipo = registro.optString("tipo")
+                val pedidoId = if (tipo == "pedido") registro.optString("pedido_id") else null
                 atualizarStatus("Imprimindo solicitação manual...")
 
                 val dados: ByteArray? = when (tipo) {
-                    "pedido" -> {
-                        val pedidoId = registro.optString("pedido_id")
-                        val pedido = api.buscarPedido(pedidoId)
-                        if (pedido != null) {
-                            api.marcarPedidoImpresso(pedidoId)
-                            ComandaBuilder.montarComanda(pedido)
-                        } else null
-                    }
+                    "pedido" -> api.buscarPedido(registro.optString("pedido_id"))?.let { ComandaBuilder.montarComanda(it) }
                     "comanda" -> {
                         val comandaId = registro.optString("comanda_id")
                         val comanda = api.buscarComandaCompleta(comandaId)
@@ -412,10 +488,18 @@ class ServicoImpressao : Service() {
                     return@execute
                 }
 
-                val resultado = impressora?.imprimir(dados)
-                when (resultado) {
+                when (val resultado = imprimir(dados)) {
                     is ResultadoImpressao.Sucesso -> {
                         Log.i(TAG, "Solicitação $solicitacaoId impressa com sucesso")
+                        // Só marca como impresso depois de sair. Antes marcava primeiro: com a
+                        // impressora fora, o pedido sumia da lista sem ter saído no papel.
+                        if (pedidoId != null) {
+                            controle.marcarImpresso(pedidoId)
+                            guardarSemConfirmar()
+                            confirmarImpressao(pedidoId, null)
+                        } else {
+                            controle.impressoraVoltou()
+                        }
                         api.marcarSolicitacaoStatus(solicitacaoId, "impresso")
                         atualizarStatus("Impressão manual concluída ✓")
                     }
@@ -433,6 +517,8 @@ class ServicoImpressao : Service() {
                 Log.e(TAG, "Erro ao processar solicitação", e)
                 api.marcarSolicitacaoStatus(solicitacaoId, "erro")
                 atualizarStatus("Erro ao processar solicitação")
+            } finally {
+                imprimindoDesde = 0L
             }
         }
     }
@@ -546,7 +632,7 @@ class ServicoImpressao : Service() {
         // Não foi a equipe que desligou: o vigia religa daqui a pouco.
         val ligada = getSharedPreferences(Config.PREF_NOME, Context.MODE_PRIVATE)
             .getBoolean(Config.PREF_SERVICO_ATIVO, false)
-        if (ligada) VigiaServico.agendar(this, logo = true)
+        if (ligada) VigiaServico.agendar(this, logo = true) else VigiaServico.tirarAvisoImpressora(this)
         Log.i(TAG, "Serviço encerrado")
     }
 

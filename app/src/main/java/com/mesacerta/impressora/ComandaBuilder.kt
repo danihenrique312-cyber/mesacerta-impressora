@@ -50,6 +50,9 @@ object ComandaBuilder {
     // pra facilitar destacar as vias na mão).
     private const val LINHAS_ENTRE_VIAS = 6
 
+    // Pedido que levou mais que isso para sair leva no papel a hora em que foi feito.
+    private const val ATRASO_MS = 5 * 60_000L
+
     /**
      * Monta a comanda inteira (as duas vias) pronta pra mandar pra impressora
      * numa única chamada.
@@ -139,14 +142,21 @@ object ComandaBuilder {
         return out.toByteArray()
     }
 
-    private fun horaDoPedido(criadoEmIso: String): String {
-        return try {
-            val instant = java.time.Instant.parse(criadoEmIso)
-            val zonado = instant.atZone(java.time.ZoneId.systemDefault())
-            String.format("%02d:%02d", zonado.hour, zonado.minute)
-        } catch (e: Exception) {
-            ""
-        }
+    private fun horaDoPedido(criadoEmIso: String): String =
+        lerIsoUtc(criadoEmIso)?.let { SimpleDateFormat("HH:mm", Locale.US).format(Date(it)) } ?: ""
+
+    /**
+     * Saiu atrasado (a impressora ou o celular ficaram parados)? O papel diz a hora em que o pedido
+     * foi feito. A hora do rodapé é a da impressão, e sozinha faria parecer um pedido novo.
+     */
+    private fun escreverSeAtrasou(out: Saida, pedido: Pedido) {
+        val feitoEm = lerIsoUtc(pedido.criadoEm) ?: return
+        if (System.currentTimeMillis() - feitoEm < ATRASO_MS) return
+        val dia = SimpleDateFormat("dd/MM", Locale.US)
+        val quando = if (dia.format(Date(feitoEm)) == dia.format(Date())) "PEDIDO FEITO ÀS" else "FEITO ${dia.format(Date(feitoEm))} ÀS"
+        out.write(byteArrayOf(ESC.toByte(), 'E'.code.toByte(), 1))
+        escreverLinha(out, "$quando ${horaDoPedido(pedido.criadoEm)}")
+        out.write(byteArrayOf(ESC.toByte(), 'E'.code.toByte(), 0))
     }
 
     /**
@@ -161,6 +171,7 @@ object ComandaBuilder {
         out.write(byteArrayOf(ESC.toByte(), 'E'.code.toByte(), 1))
         escreverLinha(out, "VIA COZINHA")
         out.write(byteArrayOf(ESC.toByte(), 'E'.code.toByte(), 0))
+        escreverSeAtrasou(out, pedido)
 
         out.write(byteArrayOf(ESC.toByte(), 'a'.code.toByte(), 0))
         escreverDadosCliente(out, pedido)
@@ -190,6 +201,7 @@ object ComandaBuilder {
         out.write(byteArrayOf(ESC.toByte(), 'E'.code.toByte(), 1))
         escreverLinha(out, "VIA ÚNICA")
         out.write(byteArrayOf(ESC.toByte(), 'E'.code.toByte(), 0))
+        escreverSeAtrasou(out, pedido)
 
         out.write(byteArrayOf(ESC.toByte(), 'a'.code.toByte(), 0))
         escreverDadosCliente(out, pedido)
@@ -456,6 +468,7 @@ object ComandaBuilder {
         out.write(byteArrayOf(ESC.toByte(), 'E'.code.toByte(), 1))
         escreverLinha(out, "VIA CAIXA")
         out.write(byteArrayOf(ESC.toByte(), 'E'.code.toByte(), 0))
+        escreverSeAtrasou(out, pedido)
 
         out.write(byteArrayOf(ESC.toByte(), 'a'.code.toByte(), 0))
         escreverDadosCliente(out, pedido)

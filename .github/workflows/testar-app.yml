@@ -43,7 +43,7 @@ jobs:
           KEY_SENHA: ${{ secrets.KEY_SENHA }}
         run: |
           chmod +x ./gradlew
-          GITHUB_RUN_NUMBER=101 ./gradlew assembleDebug 2>&1 | tee /tmp/g.txt | tail -40; test ${PIPESTATUS[0]} -eq 0 || { echo "::error title=Compilar::$(grep -E '^e: |error:|FAILED|What went wrong' -A2 /tmp/g.txt | head -20 | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
+          GITHUB_RUN_NUMBER=101 ./gradlew testDebugUnitTest assembleDebug 2>&1 | tee /tmp/g.txt | tail -40; test ${PIPESTATUS[0]} -eq 0 || { echo "::error title=Compilar::$(grep -E '^e: |error:|FAILED|What went wrong' -A2 /tmp/g.txt | head -20 | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
           cp app/build/outputs/apk/debug/app-debug.apk novo.apk
           GITHUB_RUN_NUMBER=102 ./gradlew assembleDebug -q
           cp app/build/outputs/apk/debug/app-debug.apk novo-2.apk

@@ -22,6 +22,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 
 /**
@@ -29,6 +30,7 @@ import androidx.core.content.ContextCompat
  * - Escolhe a impressora Bluetooth (das já pareadas)
  * - Digita o "slug" do restaurante (ex: boteco-do-ze)
  * - Liga/desliga o serviço de impressão automática
+ * - Mostra o que falta para imprimir (Bluetooth, permissão, impressora pareada, avisos)
  * - Pede para liberar a bateria, para o Android não fechar o app
  */
 class MainActivity : AppCompatActivity() {
@@ -40,6 +42,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var textoStatus: TextView
     private lateinit var textoAvisoBateria: TextView
     private lateinit var botaoBateria: Button
+    private lateinit var blocoPendencia: View
+    private lateinit var textoPendencia: TextView
+    private lateinit var botaoPendencia: Button
 
     private var dispositivosPareados = listOf<Pair<String, String>>() // nome to mac
     private val handler = Handler(Looper.getMainLooper())
@@ -47,6 +52,12 @@ class MainActivity : AppCompatActivity() {
     private val permissoesLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { carregarImpressoras() }
+
+    private val ligarBluetoothLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { carregarImpressoras() }
+    // Já pediu para ligar o Bluetooth desde que o app veio para a tela (não insiste se recusarem).
+    private var pediuBluetooth = false
 
     @SuppressLint("MissingPermission")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -60,6 +71,9 @@ class MainActivity : AppCompatActivity() {
         textoStatus = findViewById(R.id.textoStatus)
         textoAvisoBateria = findViewById(R.id.textoAvisoBateria)
         botaoBateria = findViewById(R.id.botaoBateria)
+        blocoPendencia = findViewById(R.id.blocoPendencia)
+        textoPendencia = findViewById(R.id.textoPendencia)
+        botaoPendencia = findViewById(R.id.botaoPendencia)
         findViewById<TextView>(R.id.textoVersao).text =
             "Versão ${packageManager.getPackageInfo(packageName, 0).versionName}"
 
@@ -96,15 +110,24 @@ class MainActivity : AppCompatActivity() {
         iniciarAtualizacaoStatus()
     }
 
+    override fun onStart() {
+        super.onStart()
+        pediuBluetooth = false
+    }
+
     override fun onResume() {
         super.onResume()
         mostrarBateria()
-        // A impressão devia estar ligada e caiu: abrir o app já liga de novo.
+        carregarImpressoras()
         val ligada = getSharedPreferences(Config.PREF_NOME, Context.MODE_PRIVATE)
             .getBoolean(Config.PREF_SERVICO_ATIVO, false)
-        if (ligada && (!ServicoImpressao.rodando || VigiaServico.usoRestrito(this))) {
+        if (!ligada) return
+        if (!ServicoImpressao.rodando || VigiaServico.usoRestrito(this)) {
+            // A impressão devia estar ligada e caiu: abrir o app já liga de novo.
             VigiaServico.ligar(this, "o app foi aberto")
             handler.postDelayed({ atualizarBotao() }, 500)
+        } else {
+            VigiaServico.testarImpressora(this)
         }
     }
 
@@ -127,43 +150,81 @@ class MainActivity : AppCompatActivity() {
         }
         if (faltando.isNotEmpty()) {
             permissoesLauncher.launch(faltando.toTypedArray())
-        } else {
-            carregarImpressoras()
         }
     }
 
+    private fun semPermissaoBluetooth(): Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
+
+    /** Lista as impressoras pareadas. Roda toda vez que o app volta para a tela: podem ter pareado agora. */
     @SuppressLint("MissingPermission")
     private fun carregarImpressoras() {
         val adapter = BluetoothAdapter.getDefaultAdapter()
-        if (adapter == null) {
-            Toast.makeText(this, "Este aparelho não tem Bluetooth", Toast.LENGTH_LONG).show()
-            return
+        // Sem a permissão, ler a lista derruba o app.
+        val podeLer = adapter != null && !semPermissaoBluetooth()
+        if (podeLer && !adapter!!.isEnabled && !pediuBluetooth) {
+            pediuBluetooth = true
+            pedirParaLigarBluetooth()
         }
-        if (!adapter.isEnabled) {
-            Toast.makeText(this, "Ligue o Bluetooth e reabra o app", Toast.LENGTH_LONG).show()
-            return
+        if (podeLer && adapter!!.isEnabled) {
+            val escolhida = dispositivosPareados.getOrNull(spinnerImpressora.selectedItemPosition)?.second
+                ?: getSharedPreferences(Config.PREF_NOME, Context.MODE_PRIVATE).getString(Config.PREF_IMPRESSORA_MAC, "")
+            val pareados = adapter.bondedDevices.map { (it.name ?: it.address) to it.address }
+            if (pareados != dispositivosPareados) {
+                dispositivosPareados = pareados
+                val lista = ArrayAdapter(this, android.R.layout.simple_spinner_item, pareados.map { it.first })
+                lista.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+                spinnerImpressora.adapter = lista
+                val posicao = pareados.indexOfFirst { it.second == escolhida }
+                if (posicao >= 0) spinnerImpressora.setSelection(posicao)
+            }
         }
+        mostrarPendencia(adapter)
+    }
 
-        dispositivosPareados = adapter.bondedDevices.map { it.name to it.address }
-        val nomes = dispositivosPareados.map { it.first }
-
-        if (nomes.isEmpty()) {
-            Toast.makeText(
-                this,
-                "Nenhuma impressora pareada. Pareie primeiro nas configurações do Bluetooth.",
-                Toast.LENGTH_LONG
-            ).show()
+    /** Mostra no alto da tela o que falta para imprimir, com o botão que resolve. */
+    private fun mostrarPendencia(adapter: BluetoothAdapter?) {
+        val (texto, botao, resolver) = when {
+            adapter == null -> Triple("Este aparelho não tem Bluetooth, então não dá para imprimir por ele.", null, {})
+            semPermissaoBluetooth() -> Triple(
+                "Falta permitir o Bluetooth (o Android chama de \"Dispositivos por perto\"). Sem isso o app não acha a impressora.",
+                "Permitir"
+            ) { abrir(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, doApp = true) }
+            !adapter.isEnabled -> Triple("O Bluetooth está desligado. Sem ele os pedidos não saem na impressora.", "Ligar o Bluetooth") {
+                pedirParaLigarBluetooth()
+            }
+            dispositivosPareados.isEmpty() -> Triple(
+                "Nenhuma impressora pareada. Ligue a impressora e pareie nas configurações de Bluetooth do celular.",
+                "Abrir o Bluetooth"
+            ) { abrir(Settings.ACTION_BLUETOOTH_SETTINGS) }
+            !NotificationManagerCompat.from(this).areNotificationsEnabled() -> Triple(
+                "As notificações do app estão desligadas. Sem elas, o celular não avisa quando um pedido não sai na impressora.",
+                "Ligar as notificações"
+            ) { abrir(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, doApp = true) }
+            else -> Triple(null, null, {})
         }
+        blocoPendencia.visibility = if (texto == null) View.GONE else View.VISIBLE
+        textoPendencia.text = texto
+        botaoPendencia.visibility = if (botao == null) View.GONE else View.VISIBLE
+        botaoPendencia.text = botao
+        botaoPendencia.setOnClickListener { resolver() }
+    }
 
-        val spinnerAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, nomes)
-        spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        spinnerImpressora.adapter = spinnerAdapter
+    private fun pedirParaLigarBluetooth() {
+        try {
+            ligarBluetoothLauncher.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE))
+        } catch (e: Exception) {
+            abrir(Settings.ACTION_BLUETOOTH_SETTINGS)
+        }
+    }
 
-        // Restaura a impressora salva
-        val prefs = getSharedPreferences(Config.PREF_NOME, Context.MODE_PRIVATE)
-        val macSalvo = prefs.getString(Config.PREF_IMPRESSORA_MAC, "")
-        val idx = dispositivosPareados.indexOfFirst { it.second == macSalvo }
-        if (idx >= 0) spinnerImpressora.setSelection(idx)
+    private fun abrir(tela: String, doApp: Boolean = false) {
+        try {
+            startActivity(Intent(tela).apply { if (doApp) data = Uri.parse("package:$packageName") })
+        } catch (e: Exception) {
+            Toast.makeText(this, "Abra as configurações do celular", Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun alternarServico() {
@@ -204,7 +265,13 @@ class MainActivity : AppCompatActivity() {
         val (nome, mac) = dispositivosPareados[pos]
 
         // Salva a configuração
-        getSharedPreferences(Config.PREF_NOME, Context.MODE_PRIVATE).edit().apply {
+        val prefs = getSharedPreferences(Config.PREF_NOME, Context.MODE_PRIVATE)
+        val mudouRestaurante = prefs.getString(Config.PREF_RESTAURANTE_SLUG, "") != slug
+        prefs.edit().apply {
+            if (mudouRestaurante) { // começa do zero, sem despejar o que o outro já tinha recebido
+                remove(Config.PREF_ULTIMO_CONTATO_MS)
+                remove(Config.PREF_SEM_CONFIRMAR)
+            }
             putString(Config.PREF_IMPRESSORA_MAC, mac)
             putString(Config.PREF_IMPRESSORA_NOME, nome)
             putString(Config.PREF_RESTAURANTE_SLUG, slug)
