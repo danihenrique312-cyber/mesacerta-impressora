@@ -62,6 +62,13 @@ class ServicoImpressao : Service() {
             private set
         var ultimoStatus = "Iniciando..."
             private set
+        @Volatile private var atual: ServicoImpressao? = null
+
+        /**
+         * Ligado, e com o Android deixando trabalhar. Fora do primeiro plano o serviço continua
+         * "ligado", mas o Android congela o app depois de uns segundos, e nada mais sai.
+         */
+        fun funcionando(): Boolean = rodando && atual?.foraDoPrimeiroPlano() == false
 
         // Daqui para baixo vale para o app inteiro, e não só para esta vez que o serviço ligou. Quando
         // a impressora falha, é comum desligarem e ligarem a impressão: um pedido que ainda estava
@@ -127,6 +134,7 @@ class ServicoImpressao : Service() {
             return START_NOT_STICKY
         }
         rodando = true
+        atual = this
         ultimaVoltaEm = SystemClock.elapsedRealtime()
         VigiaServico.tirarAviso(this)
         VigiaServico.agendar(this)
@@ -203,8 +211,8 @@ class ServicoImpressao : Service() {
     }
 
     /**
-     * Com a bateria em "Restrito", o Android tira o serviço do primeiro plano sem avisar: ele
-     * ainda roda uns minutos e depois some. Tenta voltar; se não deixar, avisa a equipe.
+     * Com a bateria em "Restrito", o Android tira o serviço do primeiro plano sem avisar, e daqui a
+     * pouco congela o app. Tenta voltar; se não deixar, avisa a equipe.
      */
     private fun conferirPrimeiroPlano() {
         if (!foraDoPrimeiroPlano() && !avisouLimite) return
@@ -659,6 +667,7 @@ class ServicoImpressao : Service() {
     override fun onDestroy() {
         super.onDestroy()
         rodando = false
+        atual = null
         threadFila?.interrupt()
         try { wakeLock?.release() } catch (e: Exception) { /* ignora */ }
         try { wifiLock?.release() } catch (e: Exception) { /* ignora */ }

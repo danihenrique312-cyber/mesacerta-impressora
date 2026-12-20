@@ -109,6 +109,7 @@ testar "NOVO" novo.apk
 diz "6. atualizar por cima: $(adb install -r -g novo-2.apk 2>&1 | grep -oE 'Success|INSTALL_FAILED[A-Z_]*' | head -1), versão $(sh_ dumpsys package "$PKG" | grep -m1 versionName | tr -d ' '), serviço $(t=$(espera_no_ar 60) && echo "voltou em ${t}s" || echo "NÃO voltou")"
 diz "   registro: $(adb logcat -d -s MesaCertaServico | grep -o 'Serviço iniciado.*' | tail -1 | cut -c1-230)"
 
+adb shell cmd appops write-settings >/dev/null 2>&1 # senão o celular virtual reinicia esquecendo que a restrição saiu
 adb reboot; adb wait-for-device; for _ in $(seq 1 90); do [ "$(sh_ getprop sys.boot_completed)" = 1 ] && break; sleep 2; done
 adb root >/dev/null 2>&1; sleep 4; adb wait-for-device
 diz "7. celular reiniciado: $(t=$(espera_no_ar 300) && echo "voltou em ${t}s" || echo "NÃO voltou") | $(adb logcat -d -s MesaCertaServico | grep -o 'Serviço iniciado: [^.]*' | tail -1)"

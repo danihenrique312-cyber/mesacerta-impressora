@@ -120,6 +120,7 @@ adb logcat -b events -c; c "modo?impressora=fora" >/dev/null
 c "novo?mesa=2" >/dev/null
 contem "4. impressora desligada: avisa" "1 pedido sem imprimir" "$(espera_aviso '1 pedido sem imprimir' 60)"
 sleep 2; confere "   com som" "1" "$(toques)"
+diz "   canal: $(sh_ dumpsys notification | grep -m1 "mId='mesacerta_parado'" | grep -oE "mImportance=[0-9]|mSound=[^,]*" | paste -sd' ') | som padrão do celular: $(sh_ settings get system notification_sound) | volume: $(sh_ dumpsys audio | grep -A4 'STREAM_NOTIFICATION' | grep -m1 -oE 'Current:.*' | cut -c1-60) | $(adb logcat -b events -d | grep 'notification_alert' | grep '|1003|' | tail -1 | sed 's/.*notification_alert/notification_alert/' | cut -c1-110)"
 c "novo?mesa=3" >/dev/null
 contem "   mais um pedido" "2 pedidos sem imprimir" "$(espera_aviso '2 pedidos sem imprimir' 30)"
 sleep 2; confere "   toca de novo" "2" "$(toques)"

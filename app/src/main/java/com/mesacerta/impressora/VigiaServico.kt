@@ -19,9 +19,9 @@ import androidx.core.content.ContextCompat
  *
  * O Android fecha apps em segundo plano para economizar bateria, e o pedido ficava sem sair
  * até alguém perceber e abrir o app. Enquanto a impressão estiver ligada, o Android acorda
- * este vigia a cada 10 minutos: se o serviço caiu ou travou, ele religa sozinho. Se o Android
- * não deixar religar (acontece quando a bateria não foi liberada), aparece um aviso com som
- * no celular, e tocar nele liga de novo.
+ * este vigia a cada 10 minutos: se o serviço caiu, travou ou foi congelado, ele religa sozinho.
+ * Se o Android não deixar religar (acontece quando a bateria não foi liberada), aparece um aviso
+ * com som no celular, e tocar nele liga de novo.
  */
 /** Por que os pedidos não saem, com o app funcionando. */
 enum class ProblemaImpressora { BLUETOOTH_DESLIGADO, NAO_RESPONDE, PAROU_NO_MEIO }
@@ -99,10 +99,14 @@ object VigiaServico {
         val prefs = context.getSharedPreferences(Config.PREF_NOME, Context.MODE_PRIVATE)
         if (!prefs.getBoolean(Config.PREF_SERVICO_ATIVO, false)) return
         agendar(context)
+        if (usoRestrito(context)) { // o Android não deixa religar; a próxima conferência é em 1 minuto
+            avisarParado(context)
+            return
+        }
 
         val semSinalHa = SystemClock.elapsedRealtime() - ServicoImpressao.ultimaVoltaEm
         val travado = ServicoImpressao.rodando && semSinalHa > TRAVADO_MS
-        if (ServicoImpressao.rodando && !travado) return
+        if (ServicoImpressao.funcionando() && !travado) return
 
         Log.w(TAG, "Serviço ${if (travado) "travado" else "parado"}, religando ($motivo)")
         ligar(context, if (travado) "$motivo, estava travado" else motivo)
