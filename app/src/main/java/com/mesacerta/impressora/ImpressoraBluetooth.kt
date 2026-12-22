@@ -16,10 +16,14 @@ import java.util.UUID
  * só aceitam uma forma específica de conectar — por isso tentamos várias, em sequência,
  * até uma dar certo. Se todas falharem, a mensagem final conta o que aconteceu em
  * cada tentativa, pra dar pra diagnosticar de longe.
+ *
+ * `dividida`: o celular tem outra impressora esperando a vez, e esta não pode demorar. Aí começa pelo
+ * jeito que costuma dar certo nela. Com uma impressora só, a ordem é sempre a mesma.
  */
 class ImpressoraBluetooth(
     private val contexto: android.content.Context,
-    private val enderecoMac: String
+    private val enderecoMac: String,
+    private val dividida: Boolean = false
 ) {
 
     companion object {
@@ -40,10 +44,12 @@ class ImpressoraBluetooth(
     @Volatile private var perdeuAVez = false
     private val trava = Any()
 
-    // O jeito de conectar que deu certo da última vez. Começar por ele poupa os que nunca funcionam
-    // nesta impressora, que podem levar vários segundos cada um.
+    // O jeito de conectar que costuma dar certo (só quando `dividida`). Começar por ele poupa os que
+    // nunca funcionam nesta impressora, que podem levar vários segundos cada um.
     private val prefs = contexto.getSharedPreferences(Config.PREF_NOME, Context.MODE_PRIVATE)
-    @Volatile private var jeitoCerto: String? = prefs.getString(Config.PREF_JEITO + enderecoMac, null)
+    @Volatile private var jeitoCerto: String? =
+        if (dividida) prefs.getString(Config.PREF_JEITO + enderecoMac, null) else null
+    private var ultimoJeito: String? = null
     // Nenhum jeito deu certo: a próxima tentativa usa a ordem de sempre, e a outra volta a esta. Assim,
     // se a ordem fizer diferença para alguma impressora, uma das duas funciona.
     private var ordemDeSempre = false
@@ -52,7 +58,9 @@ class ImpressoraBluetooth(
 
     /** Há quanto tempo o envio não anda. Impressora lenta não conta: cada pedaço que vai recomeça a conta. */
     fun envioParadoHa(): Long = quantoFaz(ultimoEnvioEm)
-    fun jaConectou(): Boolean = jeitoCerto != null
+
+    /** Já se sabe como conectar nela: se está ligada, conecta em poucos segundos. */
+    fun conectaRapido(): Boolean = jeitoCerto != null
 
     private fun quantoFaz(desde: Long): Long = if (desde == 0L) 0L else SystemClock.elapsedRealtime() - desde
 
@@ -159,8 +167,14 @@ class ImpressoraBluetooth(
         if (perdeuAVez) throw Exception("Não consegui conectar à impressora: ela não respondeu, e a outra estava esperando a vez")
     }
 
+    /**
+     * Lembra o jeito que deu certo duas vezes seguidas: uma vez só pode ser acaso. O BLE é a reserva, e
+     * não toma o lugar do clássico numa impressora que já conectou por ele.
+     */
     private fun lembrarJeito(jeito: String) {
-        if (jeito == jeitoCerto) return
+        val repetiu = jeito == ultimoJeito
+        ultimoJeito = jeito
+        if (!dividida || !repetiu || jeito == jeitoCerto || (jeito == BLE && jeitoCerto != null)) return
         jeitoCerto = jeito
         prefs.edit().putString(Config.PREF_JEITO + enderecoMac, jeito).apply()
     }

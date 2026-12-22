@@ -45,8 +45,8 @@ class Despacho(private val cozinha: Posto, private val bar: Posto) {
         /** Quanto uma impressora pode ficar tentando conectar com pedido para a outra esperando. */
         const val PASSAGEM_MS = 10_000L
 
-        /** O mesmo, para impressora que nunca conectou: achar o jeito dela pode levar mais de meio minuto. */
-        const val PASSAGEM_PRIMEIRA_VEZ_MS = 60_000L
+        /** O mesmo, para impressora nova: achar o jeito de conectar nela pode levar mais de meio minuto. */
+        const val PASSAGEM_NOVA_MS = 60_000L
 
         /** O papel vai aos pedaços, e cada um leva segundos. Sem andar por esse tempo, parou no meio. */
         const val ENVIO_PRESO_MS = 45_000L
@@ -84,9 +84,9 @@ class Despacho(private val cozinha: Posto, private val bar: Posto) {
      * A impressora em uso está há `conectandoHa` ms tentando conectar e tem pedido para a outra, que
      * passa na frente? Então ela perde a vez, e tenta de novo daqui a pouco.
      */
-    fun deveDarPassagem(emUso: Posto, conectandoHa: Long, jaConectou: Boolean): Boolean {
+    fun deveDarPassagem(emUso: Posto, conectandoHa: Long, conectaRapido: Boolean): Boolean {
         if (!duas) return false
-        val limite = if (jaConectou || !emUso.controle.pareceBoa()) PASSAGEM_MS else PASSAGEM_PRIMEIRA_VEZ_MS
+        val limite = if (conectaRapido || !emUso.controle.pareceBoa()) PASSAGEM_MS else PASSAGEM_NOVA_MS
         return conectandoHa >= limite && esteira.temMaisUrgente(emUso, semResponder(emUso))
     }
 }

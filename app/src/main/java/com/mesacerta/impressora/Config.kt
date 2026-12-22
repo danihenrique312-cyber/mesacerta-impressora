@@ -33,7 +33,7 @@ object Config {
     // Pedidos que saíram no papel e o servidor ainda não confirmou (ver ServicoImpressao).
     const val PREF_SEM_CONFIRMAR = "impressos_sem_confirmar"
 
-    // Começo da chave que guarda o jeito de conectar que deu certo em cada impressora.
+    // Começo da chave que guarda o jeito de conectar que costuma dar certo em cada impressora (só com duas).
     const val PREF_JEITO = "jeito_"
 
     // Canal de notificação do serviço em primeiro plano

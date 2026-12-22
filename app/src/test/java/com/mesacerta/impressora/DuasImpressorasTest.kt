@@ -136,7 +136,7 @@ class DuasImpressorasTest {
         agora += 30 * minuto
         assertSame(cozinha, despacho.destino(cozinha))
         assertFalse(despacho.barNaCozinha())
-        assertFalse(despacho.deveDarPassagem(cozinha, 5 * minuto, jaConectou = true))
+        assertFalse(despacho.deveDarPassagem(cozinha, 5 * minuto, conectaRapido = true))
         val feitas = mutableListOf<Int>()
         for (n in 1..3) despacho.esteira.por(cozinha) { feitas += n }
         while (true) (despacho.esteira.proxima() ?: break).fazer()
@@ -170,16 +170,16 @@ class DuasImpressorasTest {
 
     @Test
     fun impressoraQueNaoRespondePerdeAVez() {
-        assertFalse("ninguém espera", despacho.deveDarPassagem(bar, 5 * minuto, jaConectou = true))
+        assertFalse("ninguém espera", despacho.deveDarPassagem(bar, 5 * minuto, conectaRapido = true))
         despacho.esteira.por(bar) { }
-        assertFalse("só tem pedido para ela mesma", despacho.deveDarPassagem(bar, 5 * minuto, jaConectou = true))
+        assertFalse("só tem pedido para ela mesma", despacho.deveDarPassagem(bar, 5 * minuto, conectaRapido = true))
         despacho.esteira.por(cozinha) { }
-        assertFalse(despacho.deveDarPassagem(bar, 9 * segundo, jaConectou = true))
-        assertTrue(despacho.deveDarPassagem(bar, 10 * segundo, jaConectou = true))
-        assertFalse("nunca conectou: pode ser o jeito dela", despacho.deveDarPassagem(bar, 59 * segundo, jaConectou = false))
-        assertTrue(despacho.deveDarPassagem(bar, 60 * segundo, jaConectou = false))
+        assertFalse(despacho.deveDarPassagem(bar, 9 * segundo, conectaRapido = true))
+        assertTrue(despacho.deveDarPassagem(bar, 10 * segundo, conectaRapido = true))
+        assertFalse("nunca conectou: pode ser o jeito dela", despacho.deveDarPassagem(bar, 59 * segundo, conectaRapido = false))
+        assertTrue(despacho.deveDarPassagem(bar, 60 * segundo, conectaRapido = false))
         bar.controle.impressoraFalhou()
-        assertTrue("já falhou: não espera tanto", despacho.deveDarPassagem(bar, 10 * segundo, jaConectou = false))
+        assertTrue("já falhou: não espera tanto", despacho.deveDarPassagem(bar, 10 * segundo, conectaRapido = false))
     }
 
     @Test
@@ -189,14 +189,14 @@ class DuasImpressorasTest {
         despacho.esteira.por(bar) { feitas += "bar" }
         despacho.esteira.por(cozinha) { feitas += "cozinha" }
         // O pedido do bar tem a cozinha de reserva; o da cozinha não tem outra.
-        assertTrue(despacho.deveDarPassagem(bar, 10 * segundo, jaConectou = true))
-        assertFalse(despacho.deveDarPassagem(cozinha, 60 * segundo, jaConectou = true))
+        assertTrue(despacho.deveDarPassagem(bar, 10 * segundo, conectaRapido = true))
+        assertFalse(despacho.deveDarPassagem(cozinha, 60 * segundo, conectaRapido = true))
         while (true) (despacho.esteira.proxima() ?: break).fazer()
         assertEquals(listOf("cozinha", "bar"), feitas)
         // Uma impressora nunca perde a vez para ela mesma.
         cozinha.controle.impressoraVoltou()
         despacho.esteira.por(cozinha) { }
-        assertFalse(despacho.deveDarPassagem(cozinha, 5 * minuto, jaConectou = false))
+        assertFalse(despacho.deveDarPassagem(cozinha, 5 * minuto, conectaRapido = false))
     }
 
     @Test

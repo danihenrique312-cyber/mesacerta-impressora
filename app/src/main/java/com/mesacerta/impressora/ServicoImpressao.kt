@@ -203,10 +203,11 @@ class ServicoImpressao : Service() {
             return
         }
 
-        cozinha.impressora = ImpressoraBluetooth(applicationContext, macImpressora)
-        bar.impressora = if (macDoBar.isBlank()) null else ImpressoraBluetooth(applicationContext, macDoBar)
-        despacho.duas = macDoBar.isNotBlank()
-        postos = if (despacho.duas) listOf(cozinha, bar) else listOf(cozinha)
+        val duas = macDoBar.isNotBlank()
+        cozinha.impressora = ImpressoraBluetooth(applicationContext, macImpressora, dividida = duas)
+        bar.impressora = if (duas) ImpressoraBluetooth(applicationContext, macDoBar, dividida = true) else null
+        despacho.duas = duas
+        postos = if (duas) listOf(cozinha, bar) else listOf(cozinha)
         linkConferido = false
         tentativasDoLink = 0
         linkDoBar = false
@@ -413,7 +414,7 @@ class ServicoImpressao : Service() {
             if (presa) {
                 Log.w(TAG, "A impressão parou no meio, soltando a conexão")
                 uso.impressora.interromper() // a tentativa termina com erro e entra na espera normal
-            } else if (despacho.deveDarPassagem(uso.posto, uso.impressora.conectandoHa(), uso.impressora.jaConectou())) {
+            } else if (despacho.deveDarPassagem(uso.posto, uso.impressora.conectandoHa(), uso.impressora.conectaRapido())) {
                 Log.w(TAG, "A impressora (${uso.posto.nome}) não responde: dando a vez para a outra")
                 uso.impressora.darPassagem()
             }

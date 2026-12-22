@@ -16,7 +16,8 @@ import java.net.Socket
  */
 class ImpressoraBluetooth(
     @Suppress("unused") private val contexto: android.content.Context,
-    enderecoMac: String
+    enderecoMac: String,
+    @Suppress("unused") private val dividida: Boolean = false
 ) {
     private val doBar = enderecoMac.endsWith("BB")
     @Volatile private var conexao: Socket? = null
@@ -27,7 +28,7 @@ class ImpressoraBluetooth(
 
     fun conectandoHa(): Long = conectandoDesde.let { if (it == 0L) 0L else SystemClock.elapsedRealtime() - it }
     fun envioParadoHa(): Long = ultimoEnvioEm.let { if (it == 0L) 0L else SystemClock.elapsedRealtime() - it }
-    fun jaConectou(): Boolean = conectou
+    fun conectaRapido(): Boolean = conectou
     fun testarConexao(): ResultadoImpressao = imprimir(ByteArray(0))
     fun darPassagem() { if (conectandoDesde != 0L) perdeuAVez = true }
 
