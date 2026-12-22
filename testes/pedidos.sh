@@ -65,8 +65,10 @@ saiu 2 140 "   ligaram a impressora: pedido 2"; saiu 3 15 "   pedido 3"
 espera_sem_aviso 10 && certo "   o aviso some" || ruim "   o aviso ficou: $(aviso 1003)"
 
 c "modo?impressora=fora" >/dev/null; c "novo?mesa=4" >/dev/null; sleep 75
-c "modo?impressora=ligada" >/dev/null; abrir
-saiu 4 15 "5. abriram o app: testa na hora"; adb shell input keyevent KEYCODE_HOME
+ANTES=$(c eventos | grep -c 'Mesa 4: tentativa'); abrir; sleep 9
+[ "$(c eventos | grep -c 'Mesa 4: tentativa')" -gt "$ANTES" ] && certo "5. abriram o app: testa na hora" || ruim "5. abriram o app e ele não testou na hora"
+c "modo?impressora=ligada" >/dev/null
+saiu 4 35 "   e só depois ligaram a impressora: não espera 2 minutos"; adb shell input keyevent KEYCODE_HOME
 
 c "modo?impressora=fora" >/dev/null; c "novo?mesa=5" >/dev/null; sleep 100
 P=$(pid); adb shell kill -9 "$P"; sleep 6

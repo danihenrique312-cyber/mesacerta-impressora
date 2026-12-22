@@ -61,6 +61,8 @@ class ControleImpressao(private val relogio: () -> Long = { System.currentTimeMi
     private var falhasDaImpressora = 0
     private var foraDesde: Long? = null
     private var proximoTesteEm = 0L
+    // As falhas que contam para a espera: abriram o app, recomeça do zero (devem estar ligando a impressora).
+    private var falhasNaEspera = 0
     // Teste de conexão, sem pedido (só com duas impressoras). Se ela respondeu, o próximo pedido vai
     // para ela, mas só um papel que saiu prova que voltou: sem papel, muitas aceitam a conexão.
     private var testandoConexao = false
@@ -153,6 +155,7 @@ class ControleImpressao(private val relogio: () -> Long = { System.currentTimeMi
     @Synchronized
     fun impressoraVoltou() {
         falhasDaImpressora = 0
+        falhasNaEspera = 0
         foraDesde = null
         emExperiencia = false
         proximoTesteEm = 0L
@@ -164,12 +167,14 @@ class ControleImpressao(private val relogio: () -> Long = { System.currentTimeMi
     }
 
     /**
-     * Testa a impressora já, sem esperar a hora: abriram o app. `doZero`: as falhas de antes não
+     * Testa a impressora já, sem esperar a hora, e volta a testar de perto: abriram o app, e quem abriu
+     * porque parou de imprimir vai ligar a impressora em seguida. `doZero`: as falhas de antes não
      * contam mais (acabaram de ligar o Bluetooth ou a impressão).
      */
     @Synchronized
     fun testarJa(doZero: Boolean = false) {
         proximoTesteEm = 0L
+        falhasNaEspera = 0
         if (!doZero) return
         falhasDaImpressora = 0
         foraDesde = null
@@ -182,7 +187,8 @@ class ControleImpressao(private val relogio: () -> Long = { System.currentTimeMi
         val agora = relogio()
         if (foraDesde == null) foraDesde = agora
         emExperiencia = false
-        val espera = esperaDepoisDe(++falhasDaImpressora)
+        falhasDaImpressora++
+        val espera = esperaDepoisDe(++falhasNaEspera)
         proximoTesteEm = agora + espera
         return espera
     }

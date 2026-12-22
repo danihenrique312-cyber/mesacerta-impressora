@@ -126,6 +126,25 @@ class ControleImpressaoTest {
     }
 
     @Test
+    fun abriramOAppAntesDeLigarAImpressora() {
+        // Viram o aviso, abriram o app (ele testa e falha) e só então ligaram a impressora: sem isto, o
+        // próximo teste era só 2 minutos depois.
+        repeat(5) {
+            for (id in controle.escolher(listOf("a"))) tentar(id, saiu = false)
+            agora += 2 * minuto
+        }
+        controle.testarJa()
+        controle.escolher(listOf("a"))
+        tentar("a", saiu = false)
+        assertEquals("o aviso continua", 6, controle.falhasSeguidas())
+        agora += 15 * segundo
+        assertEquals(listOf("a"), controle.escolher(listOf("a")))
+        tentar("a", saiu = false)
+        agora += 30 * segundo
+        assertEquals(listOf("a"), controle.escolher(listOf("a")))
+    }
+
+    @Test
     fun saiuNoPapelSemConfirmarNaoSaiDeNovo() {
         controle.escolher(listOf("a"))
         controle.marcarImpresso("a")

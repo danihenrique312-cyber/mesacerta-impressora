@@ -2,7 +2,7 @@
 # Testa o celular que cuida de duas impressoras, a da cozinha e a do bar, com servidor e impressoras
 # de mentira (servidor_falso.py). A do bar, desligada, demora 40 s para desistir, como a de verdade: é
 # assim que se vê se ela segura a da cozinha. Uso: duas.sh [app com a impressora de mentira]
-# As fotos da tela ficam na pasta fotos.
+# As fotos da tela e o que o app contou ficam na pasta fotos.
 set -u
 APK=${1:-falsa.apk}
 . "$(dirname "$0")/comum.sh"
@@ -16,7 +16,7 @@ foto() { mkdir -p fotos; adb exec-out screencap -p > "fotos/$1.png"; }
 foto_avisos() { adb shell cmd statusbar expand-notifications; sleep 3; foto "$1"; adb shell cmd statusbar collapse; sleep 1; }
 em_cima() { for _ in 1 2 3; do adb shell input swipe $((LARG / 2)) $((ALT * 3 / 10)) $((LARG / 2)) $((ALT * 8 / 10)) 200; done; sleep 1; }
 embaixo() { rolar; rolar; rolar; sleep 1; }
-status() { embaixo; ver_tela textoStatus; }
+status() { fechar_teclado; embaixo; ver_tela textoStatus | sed 's/&#10;/ | /g'; }
 marcada() { olhar | grep "resource-id=\"$PKG:id/$1\"" | grep -o ' checked="[a-z]*"' | cut -d'"' -f2; }
 escolher_bar() { em_cima; tocar "$PKG:id/spinnerBar"; sleep 2; tocar "texto=$1" || ruim "   não achei a impressora $1 na lista"; sleep 1; }
 religar() { # código do link, outras linhas da configuração: fecha o app, muda e liga de novo
@@ -50,8 +50,7 @@ if [ "$TEM_BT" -gt 0 ]; then
   tocar "$PKG:id/checkDuas"; sleep 2
   contem "   marcaram o bar" "Impressora da cozinha" "$(ver_tela rotuloImpressora)"; foto 2-duas-escolher
   tocar "$PKG:id/campoSlug"; sleep 1; adb shell "input text 'https://mesacerta/cozinha/teste?k=teste'"; sleep 1
-  sh_ dumpsys input_method | grep -q 'mInputShown=true' && adb shell input keyevent KEYCODE_BACK # fecha o teclado
-  sleep 1
+  fechar_teclado
   tocar "$PKG:id/botaoLigar"; sleep 3
   contem "   sem escolher a do bar, não liga" "Desligado" "$(status)"
   escolher_bar 44:AA; tocar "$PKG:id/botaoLigar"; sleep 3
@@ -95,9 +94,9 @@ saiu_em 5 200 cozinha "   uns minutos depois, o pedido do bar sai na cozinha"
 contem "      o papel diz que é do bar" "MESA 5 (BAR) / PEDIDO DO BAR" "$(c "texto?mesa=5" | cut -c1-60)"
 contem "   o aviso muda" "Pedidos do bar saindo na cozinha" "$(espera_aviso 'Pedidos do bar saindo na cozinha' 15 $BAR)"; foto_avisos 6-aviso-bar-na-cozinha
 c "novo?mesa=8&setor=bar" >/dev/null; saiu_em 8 35 cozinha "   o próximo do bar já sai na cozinha"
-abrir; sleep 4; diz "   a tela diz: $(status)"; foto 7-tela-bar-fora; adb shell input keyevent KEYCODE_HOME
-c "modo?bar=ligada" >/dev/null
-espera_sem_aviso 150 $BAR && certo "   ligaram a do bar: o app descobre sozinho e o aviso some" || ruim "   o aviso ficou: $(aviso $BAR)"
+abrir; sleep 4; contem "   a tela fala das duas" "| ● Bar: " "$(status)"; foto 7-tela-bar-fora; adb shell input keyevent KEYCODE_HOME
+c "modo?bar=ligada" >/dev/null # abrir o app já testou, e ela ainda estava desligada: testa de novo logo depois
+espera_sem_aviso 90 $BAR && certo "   ligaram a do bar: o app descobre sozinho e o aviso some" || ruim "   o aviso ficou: $(aviso $BAR)"
 c "novo?mesa=9&setor=bar" >/dev/null; saiu_em 9 25 bar "   e o bar volta a sair no bar"
 
 # ---- A da cozinha desligada
@@ -114,14 +113,14 @@ contem "8. as duas desligadas: avisa da cozinha" "Cozinha: 1 pedido" "$(espera_a
 contem "   e do bar" "Bar: 1 pedido" "$(espera_aviso 'Bar: 1 pedido' 150 $BAR)"
 c "modo?impressora=ligada&bar=ligada" >/dev/null
 saiu_em 12 140 cozinha "   ligaram as duas: a comida"; saiu 13 150 "   a bebida"
-espera_sem_aviso 150 $BAR || ruim "   o aviso do bar ficou: $(aviso $BAR)"
+espera_sem_aviso 180 $BAR || ruim "   o aviso do bar ficou: $(aviso $BAR)" # sem abrir o app: 2 min, mais uma tentativa
 
 # ---- A do bar sem papel: aceita a conexão e para no meio
 c "modo?bar=presa" >/dev/null; c "novo?mesa=14&setor=bar" >/dev/null; sleep 8; c "novo?mesa=15" >/dev/null
 saiu_em 15 80 cozinha "9. a do bar parou no meio (sem papel): a comida sai assim mesmo"
 contem "   avisa" "A impressora do bar parou no meio" "$(espera_aviso 'parou no meio' 15 $BAR)"
 c "modo?bar=ligada" >/dev/null; saiu 14 100 "   puseram papel: sai de novo, inteiro"
-espera_sem_aviso 150 $BAR || ruim "   o aviso do bar ficou: $(aviso $BAR)"
+espera_sem_aviso 180 $BAR || ruim "   o aviso do bar ficou: $(aviso $BAR)"
 
 c "novo?mesa=16&setor=bar" >/dev/null; saiu_em 16 25 bar "10. pedido do bar"; sleep 3; c "reimprimir?mesa=16" >/dev/null
 saiu 16 25 "    mandaram reimprimir pelo painel" 2; confere "      no bar também" "bar bar" "$(c "onde?mesa=16")"
@@ -157,4 +156,5 @@ contem "      o papel" "MESA 24 (BAR)" "$(c "texto?mesa=24" | cut -c1-60)"
 c "novo?mesa=25" >/dev/null; saiu_em 25 25 cozinha "    a comida também"
 confere "    o painel sabe que é uma só" "0" "$(c eventos | grep app_iniciou | tail -1 | grep -c '2 impressoras')"
 
+mkdir -p fotos; { c eventos; echo; adb logcat -d -v time -s MesaCertaServico MesaCertaImpressora MesaCertaBLE MesaCertaApi MesaCertaVigia; } > fotos/registro.txt
 terminar "Duas impressoras" "TESTE|16"

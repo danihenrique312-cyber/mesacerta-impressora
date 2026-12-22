@@ -3,8 +3,11 @@
 PKG=com.mesacerta.impressora.debug
 CLS=com.mesacerta.impressora
 SVC=$PKG/$CLS.ServicoImpressao
-RUINS=0; SAIDA=""
-diz() { echo "$1"; SAIDA="$SAIDA$1%0A"; }
+RUINS=0; SAIDA=""; PARTES=()
+diz() { # o GitHub corta anotação comprida: o relatório vai em partes
+  echo "$1"; [ $((${#SAIDA} + ${#1})) -gt 3000 ] && { PARTES+=("$SAIDA"); SAIDA=""; }
+  SAIDA="$SAIDA$1%0A"
+}
 certo() { diz "ok      $1"; }
 ruim() { diz "FALHOU  $1"; RUINS=$((RUINS + 1)); }
 confere() { if [ "$2" = "$3" ]; then certo "$1"; else ruim "$1 (esperado: $2 | veio: $3)"; fi; }
@@ -56,6 +59,7 @@ tocar() { # toca num botão pelo id; ou, com "texto=...", no que tem esse trecho
   done; return 1
 }
 ver_tela() { olhar | grep "resource-id=\"$PKG:id/$1\"" | sed -E "s/.* text=(\"([^\"]*)\"|'([^']*)').*/\2\3/" | head -1; }
+fechar_teclado() { sh_ dumpsys input_method | grep -q 'mInputShown=true' && { adb shell input keyevent KEYCODE_BACK; sleep 1; }; }
 na_frente() { sh_ dumpsys activity activities | grep -E 'ResumedActivity' | head -1 | sed 's/.*u0 //; s/ .*//'; }
 abrir() { adb shell am start -W -n "$PKG/$CLS.MainActivity" >/dev/null 2>&1; }
 
@@ -102,6 +106,7 @@ terminar() { # nome do teste, mesas que podem sair mais de uma vez
   [ "$(travou)" -gt 0 ] && diz "   POR QUE TRAVOU: $(porque_travou | paste -sd'~')"
   diz "Ordem em que saíram: $(c ordem)"
   [ "$RUINS" = 0 ] && diz "TUDO CERTO" || diz "$RUINS FALHARAM"
-  echo "::notice title=$1 no Android $(sh_ getprop ro.build.version.release) ($APK)::$SAIDA"
+  PARTES+=("$SAIDA"); local n=0 android; android=$(sh_ getprop ro.build.version.release)
+  for parte in "${PARTES[@]}"; do n=$((n + 1)); echo "::notice title=$1 no Android $android ($APK), parte $n de ${#PARTES[@]}::$parte"; done
   exit $((RUINS > 0))
 }
