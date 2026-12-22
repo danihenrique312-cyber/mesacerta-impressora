@@ -1,0 +1,696 @@
+app_iniciou: Serviço iniciado: religado pelo Android. Versão 103, Android 14, Google sdk_gphone64_x86_64, bateria liberada, 2 impressoras
+falhou: [Bar] Mesa R1: tentativa 1 falhou (Não consegui conectar à impressora. Confira se ela está ligada e com bateria. Clássico: Não consegui conectar à impressora depois de 5 tentativas. Confira se ela está ligada, pareada e com bateria. Detalhes: conexão segura padrão: read failed, socket might closed or time
+falhou: Mesa R2: tentativa 1 falhou (Não consegui conectar à impressora. Confira se ela está ligada e com bateria. Clássico: Não consegui conectar à impressora depois de 5 tentativas. Confira se ela está ligada, pareada e com bateria. Detalhes: conexão segura padrão: read failed, socket might closed or time
+falhou: [Bar] Mesa R1: tentativa 2 falhou (Não consegui conectar à impressora: ela não respondeu, e a outra estava esperando a vez). Nova tentativa em 30 s.
+falhou: Mesa R2: tentativa 2 falhou (Não consegui conectar à impressora. Confira se ela está ligada e com bateria. Clássico: Não consegui conectar à impressora depois de 5 tentativas. Confira se ela está ligada, pareada e com bateria. Detalhes: conexão segura padrão: read failed, socket might closed or time
+app_iniciou: Serviço iniciado: ligado no botão. Versão 104, Android 14, Google sdk_gphone64_x86_64, bateria liberada, 2 impressoras
+imprimiu: Mesa 1
+imprimiu: [Bar] Mesa 2
+imprimiu: [Bar] Mesa 4
+imprimiu: Mesa 3
+falhou: [Bar] Mesa 5: tentativa 1 falhou (Não consegui conectar à impressora. Confira se ela está ligada e com bateria. Clássico: perdeu a vez). Nova tentativa em 15 s.
+imprimiu: Mesa 6
+falhou: [Bar] Mesa 5: tentativa 2 falhou (Não consegui conectar à impressora. Confira se ela está ligada e com bateria. Clássico: failed to connect to /10.0.2.2 (port 9101) from /10.0.2.16 (port 51236) after 5000ms: isConnected failed: ECONNREFUSED (Connection refused)). Nova tentativa em 30 s.
+imprimiu: Mesa 7
+falhou: [Bar] Mesa 5: tentativa 3 falhou (Não consegui conectar à impressora. Confira se ela está ligada e com bateria. Clássico: failed to connect to /10.0.2.2 (port 9101) from /10.0.2.16 (port 58358) after 5000ms: isConnected failed: ECONNREFUSED (Connection refused)). Nova tentativa em 60 s.
+imprimiu: Mesa 5 (BAR), saiu na cozinha: a impressora do bar não responde
+imprimiu: Mesa 8 (BAR), saiu na cozinha: a impressora do bar não responde
+imprimiu: [Bar] Mesa 9
+falhou: Mesa 10: tentativa 1 falhou (Não consegui conectar à impressora. Confira se ela está ligada e com bateria. Clássico: failed to connect to /10.0.2.2 (port 9100) from /10.0.2.16 (port 43774) after 5000ms: isConnected failed: ECONNREFUSED (Connection refused)). Nova tentativa em 15 s.
+imprimiu: [Bar] Mesa 11
+falhou: Mesa 10: tentativa 2 falhou (Não consegui conectar à impressora. Confira se ela está ligada e com bateria. Clássico: failed to connect to /10.0.2.2 (port 9100) from /10.0.2.16 (port 56054) after 5000ms: isConnected failed: ECONNREFUSED (Connection refused)). Nova tentativa em 30 s.
+falhou: Mesa 10: tentativa 3 falhou (Não consegui conectar à impressora. Confira se ela está ligada e com bateria. Clássico: failed to connect to /10.0.2.2 (port 9100) from /10.0.2.16 (port 41020) after 5000ms: isConnected failed: ECONNREFUSED (Connection refused)). Nova tentativa em 60 s.
+falhou: Mesa 10: tentativa 4 falhou (Não consegui conectar à impressora. Confira se ela está ligada e com bateria. Clássico: failed to connect to /10.0.2.2 (port 9100) from /10.0.2.16 (port 56054) after 5000ms: isConnected failed: ECONNREFUSED (Connection refused)). Nova tentativa em 120 s.
+imprimiu: Mesa 10
+falhou: Mesa 12: tentativa 1 falhou (Não consegui conectar à impressora. Confira se ela está ligada e com bateria. Clássico: failed to connect to /10.0.2.2 (port 9100) from /10.0.2.16 (port 37720) after 5000ms: isConnected failed: ECONNREFUSED (Connection refused)). Nova tentativa em 15 s.
+falhou: [Bar] Mesa 13: tentativa 1 falhou (Não consegui conectar à impressora. Confira se ela está ligada e com bateria. Clássico: perdeu a vez). Nova tentativa em 15 s.
+falhou: Mesa 12: tentativa 2 falhou (Não consegui conectar à impressora. Confira se ela está ligada e com bateria. Clássico: failed to connect to /10.0.2.2 (port 9100) from /10.0.2.16 (port 57794) after 5000ms: isConnected failed: ECONNREFUSED (Connection refused)). Nova tentativa em 30 s.
+falhou: [Bar] Mesa 13: tentativa 2 falhou (Não consegui conectar à impressora. Confira se ela está ligada e com bateria. Clássico: perdeu a vez). Nova tentativa em 30 s.
+falhou: Mesa 12: tentativa 3 falhou (Não consegui conectar à impressora. Confira se ela está ligada e com bateria. Clássico: failed to connect to /10.0.2.2 (port 9100) from /10.0.2.16 (port 53946) after 5000ms: isConnected failed: ECONNREFUSED (Connection refused)). Nova tentativa em 60 s.
+imprimiu: [Bar] Mesa 13
+imprimiu: Mesa 12
+falhou: [Bar] Mesa 14: tentativa 1 falhou (Não consegui conectar à impressora. Confira se ela está ligada e com bateria. Clássico: Socket closed). Nova tentativa em 15 s.
+imprimiu: Mesa 15
+imprimiu: [Bar] Mesa 14
+imprimiu: [Bar] Mesa 16
+imprimiu: Mesa 18
+marcacao_falhou: Mesa 18: saiu na impressora, mas o servidor não confirmou. Vai tentar de novo.
+imprimiu: [Bar] Mesa 17
+marcacao_falhou: [Bar] Mesa 17: saiu na impressora, mas o servidor não confirmou. Vai tentar de novo.
+app_iniciou: Serviço iniciado: religado pelo Android. Versão 104, Android 14, Google sdk_gphone64_x86_64, bateria liberada, 2 impressoras. Antes: fechado pelo sistema em 22/12 18:09 ()
+marcacao_falhou: Pedido: saiu na impressora, mas o servidor não confirmou. Vai tentar de novo.
+marcacao_falhou: [Bar] Pedido: saiu na impressora, mas o servidor não confirmou. Vai tentar de novo.
+falhou: [Bar] Mesa 19: tentativa 1 falhou (Não consegui conectar à impressora. Confira se ela está ligada e com bateria. Clássico: failed to connect to /10.0.2.2 (port 9101) from /10.0.2.16 (port 60078) after 5000ms: isConnected failed: ECONNREFUSED (Connection refused)). Nova tentativa em 15 s.
+app_iniciou: Serviço iniciado: religado pelo Android. Versão 104, Android 14, Google sdk_gphone64_x86_64, bateria liberada, 2 impressoras. Antes: fechado pelo sistema em 22/12 18:12 ()
+imprimiu: [Bar] Mesa 19
+falhou: [Bar] Mesa 21: tentativa 1 falhou (Bluetooth está desligado). Nova tentativa em 15 s.
+falhou: Mesa 20: tentativa 1 falhou (Bluetooth está desligado). Nova tentativa em 15 s.
+imprimiu: Mesa 20
+imprimiu: [Bar] Mesa 21
+app_iniciou: [Bar] Serviço iniciado: religado pelo Android. Versão 104, Android 14, Google sdk_gphone64_x86_64, bateria liberada, 2 impressoras. Antes: fechado no celular em 22/12 18:12 ([FORCE STOP] stop com.mesacerta.impressora.debug due to from)
+imprimiu: [Bar] Mesa 23
+app_iniciou: Serviço iniciado: religado pelo Android. Versão 104, Android 14, Google sdk_gphone64_x86_64, bateria liberada, 2 impressoras. Antes: fechado no celular em 22/12 18:13 ([FORCE STOP] stop com.mesacerta.impressora.debug due to from)
+imprimiu: Mesa 22
+app_iniciou: Serviço iniciado: religado pelo Android. Versão 104, Android 14, Google sdk_gphone64_x86_64, bateria liberada. Antes: fechado no celular em 22/12 18:13 ([FORCE STOP] stop com.mesacerta.impressora.debug due to from)
+imprimiu: Mesa 24 (BAR)
+--------- beginning of main
+12-22 17:52:02.940 I/MesaCertaServico( 4619): Serviço iniciado: religado pelo Android. Versão 103, Android 14, Google sdk_gphone64_x86_64, bateria liberada, 2 impressoras
+12-22 17:52:20.612 W/MesaCertaImpressora( 4619): Tentativa "conexão segura padrão" falhou: read failed, socket might closed or timeout, read ret: -1
+12-22 17:52:20.612 W/MesaCertaImpressora( 4619): java.io.IOException: read failed, socket might closed or timeout, read ret: -1
+12-22 17:52:20.612 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.readAll(BluetoothSocket.java:924)
+12-22 17:52:20.612 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.readInt(BluetoothSocket.java:938)
+12-22 17:52:20.612 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.connect(BluetoothSocket.java:502)
+12-22 17:52:20.612 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.conectar(ImpressoraBluetooth.kt:228)
+12-22 17:52:20.612 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.abrirConexao(ImpressoraBluetooth.kt:142)
+12-22 17:52:20.612 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimirVarias(ImpressoraBluetooth.kt:99)
+12-22 17:52:20.612 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimir(ImpressoraBluetooth.kt:60)
+12-22 17:52:20.612 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:52:20.612 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:52:20.612 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.usar(ServicoImpressao.kt:524)
+12-22 17:52:20.612 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.processarPedido(ServicoImpressao.kt:497)
+12-22 17:52:20.612 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.access$processarPedido(ServicoImpressao.kt:36)
+12-22 17:52:20.612 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:52:20.612 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:52:20.612 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.Esteira$DaVez.fazer(Posto.kt:105)
+12-22 17:52:20.612 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao._init_$lambda$15(ServicoImpressao.kt:101)
+12-22 17:52:20.612 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.$r8$lambda$8H4LQJd3ipvTQXougTRmny9koGQ(Unknown Source:0)
+12-22 17:52:20.612 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$$ExternalSyntheticLambda0.run(Unknown Source:0)
+12-22 17:52:20.612 W/MesaCertaImpressora( 4619): 	at java.lang.Thread.run(Thread.java:1012)
+12-22 17:52:26.148 W/MesaCertaImpressora( 4619): Tentativa "conexão insegura padrão" falhou: read failed, socket might closed or timeout, read ret: -1
+12-22 17:52:26.148 W/MesaCertaImpressora( 4619): java.io.IOException: read failed, socket might closed or timeout, read ret: -1
+12-22 17:52:26.148 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.readAll(BluetoothSocket.java:924)
+12-22 17:52:26.148 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.readInt(BluetoothSocket.java:938)
+12-22 17:52:26.148 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.connect(BluetoothSocket.java:502)
+12-22 17:52:26.148 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.conectar(ImpressoraBluetooth.kt:228)
+12-22 17:52:26.148 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.abrirConexao(ImpressoraBluetooth.kt:142)
+12-22 17:52:26.148 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimirVarias(ImpressoraBluetooth.kt:99)
+12-22 17:52:26.148 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimir(ImpressoraBluetooth.kt:60)
+12-22 17:52:26.148 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:52:26.148 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:52:26.148 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.usar(ServicoImpressao.kt:524)
+12-22 17:52:26.148 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.processarPedido(ServicoImpressao.kt:497)
+12-22 17:52:26.148 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.access$processarPedido(ServicoImpressao.kt:36)
+12-22 17:52:26.148 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:52:26.148 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:52:26.148 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.Esteira$DaVez.fazer(Posto.kt:105)
+12-22 17:52:26.148 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao._init_$lambda$15(ServicoImpressao.kt:101)
+12-22 17:52:26.148 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.$r8$lambda$8H4LQJd3ipvTQXougTRmny9koGQ(Unknown Source:0)
+12-22 17:52:26.148 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$$ExternalSyntheticLambda0.run(Unknown Source:0)
+12-22 17:52:26.148 W/MesaCertaImpressora( 4619): 	at java.lang.Thread.run(Thread.java:1012)
+12-22 17:52:31.678 W/MesaCertaImpressora( 4619): Tentativa "canal reflexivo 1" falhou: read failed, socket might closed or timeout, read ret: -1
+12-22 17:52:31.678 W/MesaCertaImpressora( 4619): java.io.IOException: read failed, socket might closed or timeout, read ret: -1
+12-22 17:52:31.678 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.readAll(BluetoothSocket.java:924)
+12-22 17:52:31.678 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.waitSocketSignal(BluetoothSocket.java:877)
+12-22 17:52:31.678 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.connect(BluetoothSocket.java:517)
+12-22 17:52:31.678 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.conectar(ImpressoraBluetooth.kt:228)
+12-22 17:52:31.678 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.abrirConexao(ImpressoraBluetooth.kt:142)
+12-22 17:52:31.678 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimirVarias(ImpressoraBluetooth.kt:99)
+12-22 17:52:31.678 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimir(ImpressoraBluetooth.kt:60)
+12-22 17:52:31.678 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:52:31.678 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:52:31.678 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.usar(ServicoImpressao.kt:524)
+12-22 17:52:31.678 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.processarPedido(ServicoImpressao.kt:497)
+12-22 17:52:31.678 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.access$processarPedido(ServicoImpressao.kt:36)
+12-22 17:52:31.678 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:52:31.678 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:52:31.678 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.Esteira$DaVez.fazer(Posto.kt:105)
+12-22 17:52:31.678 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao._init_$lambda$15(ServicoImpressao.kt:101)
+12-22 17:52:31.678 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.$r8$lambda$8H4LQJd3ipvTQXougTRmny9koGQ(Unknown Source:0)
+12-22 17:52:31.678 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$$ExternalSyntheticLambda0.run(Unknown Source:0)
+12-22 17:52:31.678 W/MesaCertaImpressora( 4619): 	at java.lang.Thread.run(Thread.java:1012)
+12-22 17:52:37.207 W/MesaCertaImpressora( 4619): Tentativa "canal reflexivo 2" falhou: read failed, socket might closed or timeout, read ret: -1
+12-22 17:52:37.207 W/MesaCertaImpressora( 4619): java.io.IOException: read failed, socket might closed or timeout, read ret: -1
+12-22 17:52:37.207 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.readAll(BluetoothSocket.java:924)
+12-22 17:52:37.207 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.waitSocketSignal(BluetoothSocket.java:877)
+12-22 17:52:37.207 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.connect(BluetoothSocket.java:517)
+12-22 17:52:37.207 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.conectar(ImpressoraBluetooth.kt:228)
+12-22 17:52:37.207 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.abrirConexao(ImpressoraBluetooth.kt:142)
+12-22 17:52:37.207 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimirVarias(ImpressoraBluetooth.kt:99)
+12-22 17:52:37.207 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimir(ImpressoraBluetooth.kt:60)
+12-22 17:52:37.207 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:52:37.207 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:52:37.207 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.usar(ServicoImpressao.kt:524)
+12-22 17:52:37.207 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.processarPedido(ServicoImpressao.kt:497)
+12-22 17:52:37.207 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.access$processarPedido(ServicoImpressao.kt:36)
+12-22 17:52:37.207 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:52:37.207 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:52:37.207 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.Esteira$DaVez.fazer(Posto.kt:105)
+12-22 17:52:37.207 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao._init_$lambda$15(ServicoImpressao.kt:101)
+12-22 17:52:37.207 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.$r8$lambda$8H4LQJd3ipvTQXougTRmny9koGQ(Unknown Source:0)
+12-22 17:52:37.207 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$$ExternalSyntheticLambda0.run(Unknown Source:0)
+12-22 17:52:37.207 W/MesaCertaImpressora( 4619): 	at java.lang.Thread.run(Thread.java:1012)
+12-22 17:52:42.742 W/MesaCertaImpressora( 4619): Tentativa "canal reflexivo 3" falhou: read failed, socket might closed or timeout, read ret: -1
+12-22 17:52:42.742 W/MesaCertaImpressora( 4619): java.io.IOException: read failed, socket might closed or timeout, read ret: -1
+12-22 17:52:42.742 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.readAll(BluetoothSocket.java:924)
+12-22 17:52:42.742 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.waitSocketSignal(BluetoothSocket.java:877)
+12-22 17:52:42.742 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.connect(BluetoothSocket.java:517)
+12-22 17:52:42.742 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.conectar(ImpressoraBluetooth.kt:228)
+12-22 17:52:42.742 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.abrirConexao(ImpressoraBluetooth.kt:142)
+12-22 17:52:42.742 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimirVarias(ImpressoraBluetooth.kt:99)
+12-22 17:52:42.742 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimir(ImpressoraBluetooth.kt:60)
+12-22 17:52:42.742 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:52:42.742 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:52:42.742 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.usar(ServicoImpressao.kt:524)
+12-22 17:52:42.742 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.processarPedido(ServicoImpressao.kt:497)
+12-22 17:52:42.742 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.access$processarPedido(ServicoImpressao.kt:36)
+12-22 17:52:42.742 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:52:42.742 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:52:42.742 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.Esteira$DaVez.fazer(Posto.kt:105)
+12-22 17:52:42.742 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao._init_$lambda$15(ServicoImpressao.kt:101)
+12-22 17:52:42.742 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.$r8$lambda$8H4LQJd3ipvTQXougTRmny9koGQ(Unknown Source:0)
+12-22 17:52:42.742 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$$ExternalSyntheticLambda0.run(Unknown Source:0)
+12-22 17:52:42.742 W/MesaCertaImpressora( 4619): 	at java.lang.Thread.run(Thread.java:1012)
+12-22 17:52:43.144 W/MesaCertaImpressora( 4619): Clássico falhou
+12-22 17:52:43.144 W/MesaCertaImpressora( 4619): java.lang.Exception: Não consegui conectar à impressora depois de 5 tentativas. Confira se ela está ligada, pareada e com bateria. Detalhes: conexão segura padrão: read failed, socket might closed or timeout, read ret: -1 | conexão insegura padrão: read failed, socket might closed or timeout, read ret: -1 | canal reflexivo 1: read failed, socket might closed or timeout, read ret: -1 | canal reflexivo 2: read failed, socket might closed or timeout, read ret: -1 | canal reflexivo 3: read failed, socket might closed or timeout, read ret: -1
+12-22 17:52:43.144 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.conectar(ImpressoraBluetooth.kt:248)
+12-22 17:52:43.144 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.abrirConexao(ImpressoraBluetooth.kt:142)
+12-22 17:52:43.144 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimirVarias(ImpressoraBluetooth.kt:99)
+12-22 17:52:43.144 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimir(ImpressoraBluetooth.kt:60)
+12-22 17:52:43.144 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:52:43.144 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:52:43.144 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.usar(ServicoImpressao.kt:524)
+12-22 17:52:43.144 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.processarPedido(ServicoImpressao.kt:497)
+12-22 17:52:43.144 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.access$processarPedido(ServicoImpressao.kt:36)
+12-22 17:52:43.144 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:52:43.144 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:52:43.144 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.Esteira$DaVez.fazer(Posto.kt:105)
+12-22 17:52:43.144 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao._init_$lambda$15(ServicoImpressao.kt:101)
+12-22 17:52:43.144 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.$r8$lambda$8H4LQJd3ipvTQXougTRmny9koGQ(Unknown Source:0)
+12-22 17:52:43.144 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$$ExternalSyntheticLambda0.run(Unknown Source:0)
+12-22 17:52:43.144 W/MesaCertaImpressora( 4619): 	at java.lang.Thread.run(Thread.java:1012)
+12-22 17:52:55.222 W/MesaCertaImpressora( 4619): BLE falhou
+12-22 17:52:55.222 W/MesaCertaImpressora( 4619): java.io.IOException: não conectou (código -1)
+12-22 17:52:55.222 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.BleSaida$Companion.abrir(BleSaida.kt:140)
+12-22 17:52:55.222 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.abrirConexao(ImpressoraBluetooth.kt:138)
+12-22 17:52:55.222 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimirVarias(ImpressoraBluetooth.kt:99)
+12-22 17:52:55.222 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimir(ImpressoraBluetooth.kt:60)
+12-22 17:52:55.222 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:52:55.222 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:52:55.222 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.usar(ServicoImpressao.kt:524)
+12-22 17:52:55.222 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.processarPedido(ServicoImpressao.kt:497)
+12-22 17:52:55.222 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.access$processarPedido(ServicoImpressao.kt:36)
+12-22 17:52:55.222 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:52:55.222 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:52:55.222 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.Esteira$DaVez.fazer(Posto.kt:105)
+12-22 17:52:55.222 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao._init_$lambda$15(ServicoImpressao.kt:101)
+12-22 17:52:55.222 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.$r8$lambda$8H4LQJd3ipvTQXougTRmny9koGQ(Unknown Source:0)
+12-22 17:52:55.222 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$$ExternalSyntheticLambda0.run(Unknown Source:0)
+12-22 17:52:55.222 W/MesaCertaImpressora( 4619): 	at java.lang.Thread.run(Thread.java:1012)
+12-22 17:52:55.227 E/MesaCertaImpressora( 4619): Falha ao imprimir
+12-22 17:52:55.227 E/MesaCertaImpressora( 4619): java.lang.Exception: Não consegui conectar à impressora. Confira se ela está ligada e com bateria. Clássico: Não consegui conectar à impressora depois de 5 tentativas. Confira se ela está ligada, pareada e com bateria. Detalhes: conexão segura padrão: read failed, socket might closed or timeout, read ret: -1 | conexão insegura padrão: read failed, socket might closed or timeout, read ret: -1 | canal reflexivo 1: read failed, socket might closed or timeout, read ret: -1 | canal reflexivo 2: read failed, socket might closed or timeout, read ret: -1 | canal reflexivo 3: read failed, socket might closed or timeout, read ret: -1 || BLE: não conectou (código -1)
+12-22 17:52:55.227 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.abrirConexao(ImpressoraBluetooth.kt:152)
+12-22 17:52:55.227 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimirVarias(ImpressoraBluetooth.kt:99)
+12-22 17:52:55.227 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimir(ImpressoraBluetooth.kt:60)
+12-22 17:52:55.227 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:52:55.227 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:52:55.227 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.usar(ServicoImpressao.kt:524)
+12-22 17:52:55.227 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.processarPedido(ServicoImpressao.kt:497)
+12-22 17:52:55.227 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.access$processarPedido(ServicoImpressao.kt:36)
+12-22 17:52:55.227 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:52:55.227 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:52:55.227 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.Esteira$DaVez.fazer(Posto.kt:105)
+12-22 17:52:55.227 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao._init_$lambda$15(ServicoImpressao.kt:101)
+12-22 17:52:55.227 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.$r8$lambda$8H4LQJd3ipvTQXougTRmny9koGQ(Unknown Source:0)
+12-22 17:52:55.227 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$$ExternalSyntheticLambda0.run(Unknown Source:0)
+12-22 17:52:55.227 E/MesaCertaImpressora( 4619): 	at java.lang.Thread.run(Thread.java:1012)
+12-22 17:52:55.228 E/MesaCertaServico( 4619): Erro ao imprimir: Não consegui conectar à impressora. Confira se ela está ligada e com bateria. Clássico: Não consegui conectar à impressora depois de 5 tentativas. Confira se ela está ligada, pareada e com bateria. Detalhes: conexão segura padrão: read failed, socket might closed or timeout, read ret: -1 | conexão insegura padrão: read failed, socket might closed or timeout, read ret: -1 | canal reflexivo 1: read failed, socket might closed or timeout, read ret: -1 | canal reflexivo 2: read failed, socket might closed or timeout, read ret: -1 | canal reflexivo 3: read failed, socket might closed or timeout, read ret: -1 || BLE: não conectou (código -1)
+12-22 17:53:02.007 W/MesaCertaImpressora( 4619): Tentativa "conexão segura padrão" falhou: read failed, socket might closed or timeout, read ret: -1
+12-22 17:53:02.007 W/MesaCertaImpressora( 4619): java.io.IOException: read failed, socket might closed or timeout, read ret: -1
+12-22 17:53:02.007 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.readAll(BluetoothSocket.java:924)
+12-22 17:53:02.007 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.readInt(BluetoothSocket.java:938)
+12-22 17:53:02.007 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.connect(BluetoothSocket.java:502)
+12-22 17:53:02.007 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.conectar(ImpressoraBluetooth.kt:228)
+12-22 17:53:02.007 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.abrirConexao(ImpressoraBluetooth.kt:142)
+12-22 17:53:02.007 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimirVarias(ImpressoraBluetooth.kt:99)
+12-22 17:53:02.007 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimir(ImpressoraBluetooth.kt:60)
+12-22 17:53:02.007 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:53:02.007 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:53:02.007 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.usar(ServicoImpressao.kt:524)
+12-22 17:53:02.007 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.processarPedido(ServicoImpressao.kt:497)
+12-22 17:53:02.007 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.access$processarPedido(ServicoImpressao.kt:36)
+12-22 17:53:02.007 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:53:02.007 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:53:02.007 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.Esteira$DaVez.fazer(Posto.kt:105)
+12-22 17:53:02.007 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao._init_$lambda$15(ServicoImpressao.kt:101)
+12-22 17:53:02.007 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.$r8$lambda$8H4LQJd3ipvTQXougTRmny9koGQ(Unknown Source:0)
+12-22 17:53:02.007 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$$ExternalSyntheticLambda0.run(Unknown Source:0)
+12-22 17:53:02.007 W/MesaCertaImpressora( 4619): 	at java.lang.Thread.run(Thread.java:1012)
+12-22 17:53:07.537 W/MesaCertaImpressora( 4619): Tentativa "conexão insegura padrão" falhou: read failed, socket might closed or timeout, read ret: -1
+12-22 17:53:07.537 W/MesaCertaImpressora( 4619): java.io.IOException: read failed, socket might closed or timeout, read ret: -1
+12-22 17:53:07.537 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.readAll(BluetoothSocket.java:924)
+12-22 17:53:07.537 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.readInt(BluetoothSocket.java:938)
+12-22 17:53:07.537 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.connect(BluetoothSocket.java:502)
+12-22 17:53:07.537 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.conectar(ImpressoraBluetooth.kt:228)
+12-22 17:53:07.537 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.abrirConexao(ImpressoraBluetooth.kt:142)
+12-22 17:53:07.537 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimirVarias(ImpressoraBluetooth.kt:99)
+12-22 17:53:07.537 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimir(ImpressoraBluetooth.kt:60)
+12-22 17:53:07.537 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:53:07.537 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:53:07.537 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.usar(ServicoImpressao.kt:524)
+12-22 17:53:07.537 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.processarPedido(ServicoImpressao.kt:497)
+12-22 17:53:07.537 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.access$processarPedido(ServicoImpressao.kt:36)
+12-22 17:53:07.537 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:53:07.537 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:53:07.537 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.Esteira$DaVez.fazer(Posto.kt:105)
+12-22 17:53:07.537 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao._init_$lambda$15(ServicoImpressao.kt:101)
+12-22 17:53:07.537 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.$r8$lambda$8H4LQJd3ipvTQXougTRmny9koGQ(Unknown Source:0)
+12-22 17:53:07.537 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$$ExternalSyntheticLambda0.run(Unknown Source:0)
+12-22 17:53:07.537 W/MesaCertaImpressora( 4619): 	at java.lang.Thread.run(Thread.java:1012)
+12-22 17:53:13.067 W/MesaCertaImpressora( 4619): Tentativa "canal reflexivo 1" falhou: read failed, socket might closed or timeout, read ret: -1
+12-22 17:53:13.067 W/MesaCertaImpressora( 4619): java.io.IOException: read failed, socket might closed or timeout, read ret: -1
+12-22 17:53:13.067 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.readAll(BluetoothSocket.java:924)
+12-22 17:53:13.067 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.waitSocketSignal(BluetoothSocket.java:877)
+12-22 17:53:13.067 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.connect(BluetoothSocket.java:517)
+12-22 17:53:13.067 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.conectar(ImpressoraBluetooth.kt:228)
+12-22 17:53:13.067 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.abrirConexao(ImpressoraBluetooth.kt:142)
+12-22 17:53:13.067 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimirVarias(ImpressoraBluetooth.kt:99)
+12-22 17:53:13.067 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimir(ImpressoraBluetooth.kt:60)
+12-22 17:53:13.067 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:53:13.067 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:53:13.067 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.usar(ServicoImpressao.kt:524)
+12-22 17:53:13.067 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.processarPedido(ServicoImpressao.kt:497)
+12-22 17:53:13.067 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.access$processarPedido(ServicoImpressao.kt:36)
+12-22 17:53:13.067 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:53:13.067 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:53:13.067 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.Esteira$DaVez.fazer(Posto.kt:105)
+12-22 17:53:13.067 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao._init_$lambda$15(ServicoImpressao.kt:101)
+12-22 17:53:13.067 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.$r8$lambda$8H4LQJd3ipvTQXougTRmny9koGQ(Unknown Source:0)
+12-22 17:53:13.067 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$$ExternalSyntheticLambda0.run(Unknown Source:0)
+12-22 17:53:13.067 W/MesaCertaImpressora( 4619): 	at java.lang.Thread.run(Thread.java:1012)
+12-22 17:53:18.597 W/MesaCertaImpressora( 4619): Tentativa "canal reflexivo 2" falhou: read failed, socket might closed or timeout, read ret: -1
+12-22 17:53:18.597 W/MesaCertaImpressora( 4619): java.io.IOException: read failed, socket might closed or timeout, read ret: -1
+12-22 17:53:18.597 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.readAll(BluetoothSocket.java:924)
+12-22 17:53:18.597 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.waitSocketSignal(BluetoothSocket.java:877)
+12-22 17:53:18.597 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.connect(BluetoothSocket.java:517)
+12-22 17:53:18.597 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.conectar(ImpressoraBluetooth.kt:228)
+12-22 17:53:18.597 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.abrirConexao(ImpressoraBluetooth.kt:142)
+12-22 17:53:18.597 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimirVarias(ImpressoraBluetooth.kt:99)
+12-22 17:53:18.597 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimir(ImpressoraBluetooth.kt:60)
+12-22 17:53:18.597 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:53:18.597 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:53:18.597 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.usar(ServicoImpressao.kt:524)
+12-22 17:53:18.597 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.processarPedido(ServicoImpressao.kt:497)
+12-22 17:53:18.597 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.access$processarPedido(ServicoImpressao.kt:36)
+12-22 17:53:18.597 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:53:18.597 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:53:18.597 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.Esteira$DaVez.fazer(Posto.kt:105)
+12-22 17:53:18.597 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao._init_$lambda$15(ServicoImpressao.kt:101)
+12-22 17:53:18.597 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.$r8$lambda$8H4LQJd3ipvTQXougTRmny9koGQ(Unknown Source:0)
+12-22 17:53:18.597 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$$ExternalSyntheticLambda0.run(Unknown Source:0)
+12-22 17:53:18.597 W/MesaCertaImpressora( 4619): 	at java.lang.Thread.run(Thread.java:1012)
+12-22 17:53:24.127 W/MesaCertaImpressora( 4619): Tentativa "canal reflexivo 3" falhou: read failed, socket might closed or timeout, read ret: -1
+12-22 17:53:24.127 W/MesaCertaImpressora( 4619): java.io.IOException: read failed, socket might closed or timeout, read ret: -1
+12-22 17:53:24.127 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.readAll(BluetoothSocket.java:924)
+12-22 17:53:24.127 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.waitSocketSignal(BluetoothSocket.java:877)
+12-22 17:53:24.127 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.connect(BluetoothSocket.java:517)
+12-22 17:53:24.127 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.conectar(ImpressoraBluetooth.kt:228)
+12-22 17:53:24.127 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.abrirConexao(ImpressoraBluetooth.kt:142)
+12-22 17:53:24.127 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimirVarias(ImpressoraBluetooth.kt:99)
+12-22 17:53:24.127 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimir(ImpressoraBluetooth.kt:60)
+12-22 17:53:24.127 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:53:24.127 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:53:24.127 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.usar(ServicoImpressao.kt:524)
+12-22 17:53:24.127 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.processarPedido(ServicoImpressao.kt:497)
+12-22 17:53:24.127 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.access$processarPedido(ServicoImpressao.kt:36)
+12-22 17:53:24.127 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:53:24.127 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:53:24.127 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.Esteira$DaVez.fazer(Posto.kt:105)
+12-22 17:53:24.127 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao._init_$lambda$15(ServicoImpressao.kt:101)
+12-22 17:53:24.127 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.$r8$lambda$8H4LQJd3ipvTQXougTRmny9koGQ(Unknown Source:0)
+12-22 17:53:24.127 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$$ExternalSyntheticLambda0.run(Unknown Source:0)
+12-22 17:53:24.127 W/MesaCertaImpressora( 4619): 	at java.lang.Thread.run(Thread.java:1012)
+12-22 17:53:24.528 W/MesaCertaImpressora( 4619): Clássico falhou
+12-22 17:53:24.528 W/MesaCertaImpressora( 4619): java.lang.Exception: Não consegui conectar à impressora depois de 5 tentativas. Confira se ela está ligada, pareada e com bateria. Detalhes: conexão segura padrão: read failed, socket might closed or timeout, read ret: -1 | conexão insegura padrão: read failed, socket might closed or timeout, read ret: -1 | canal reflexivo 1: read failed, socket might closed or timeout, read ret: -1 | canal reflexivo 2: read failed, socket might closed or timeout, read ret: -1 | canal reflexivo 3: read failed, socket might closed or timeout, read ret: -1
+12-22 17:53:24.528 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.conectar(ImpressoraBluetooth.kt:248)
+12-22 17:53:24.528 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.abrirConexao(ImpressoraBluetooth.kt:142)
+12-22 17:53:24.528 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimirVarias(ImpressoraBluetooth.kt:99)
+12-22 17:53:24.528 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimir(ImpressoraBluetooth.kt:60)
+12-22 17:53:24.528 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:53:24.528 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:53:24.528 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.usar(ServicoImpressao.kt:524)
+12-22 17:53:24.528 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.processarPedido(ServicoImpressao.kt:497)
+12-22 17:53:24.528 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.access$processarPedido(ServicoImpressao.kt:36)
+12-22 17:53:24.528 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:53:24.528 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:53:24.528 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.Esteira$DaVez.fazer(Posto.kt:105)
+12-22 17:53:24.528 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao._init_$lambda$15(ServicoImpressao.kt:101)
+12-22 17:53:24.528 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.$r8$lambda$8H4LQJd3ipvTQXougTRmny9koGQ(Unknown Source:0)
+12-22 17:53:24.528 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$$ExternalSyntheticLambda0.run(Unknown Source:0)
+12-22 17:53:24.528 W/MesaCertaImpressora( 4619): 	at java.lang.Thread.run(Thread.java:1012)
+12-22 17:53:36.547 W/MesaCertaImpressora( 4619): BLE falhou
+12-22 17:53:36.547 W/MesaCertaImpressora( 4619): java.io.IOException: não conectou (código -1)
+12-22 17:53:36.547 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.BleSaida$Companion.abrir(BleSaida.kt:140)
+12-22 17:53:36.547 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.abrirConexao(ImpressoraBluetooth.kt:138)
+12-22 17:53:36.547 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimirVarias(ImpressoraBluetooth.kt:99)
+12-22 17:53:36.547 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimir(ImpressoraBluetooth.kt:60)
+12-22 17:53:36.547 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:53:36.547 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:53:36.547 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.usar(ServicoImpressao.kt:524)
+12-22 17:53:36.547 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.processarPedido(ServicoImpressao.kt:497)
+12-22 17:53:36.547 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.access$processarPedido(ServicoImpressao.kt:36)
+12-22 17:53:36.547 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:53:36.547 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:53:36.547 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.Esteira$DaVez.fazer(Posto.kt:105)
+12-22 17:53:36.547 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao._init_$lambda$15(ServicoImpressao.kt:101)
+12-22 17:53:36.547 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.$r8$lambda$8H4LQJd3ipvTQXougTRmny9koGQ(Unknown Source:0)
+12-22 17:53:36.547 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$$ExternalSyntheticLambda0.run(Unknown Source:0)
+12-22 17:53:36.547 W/MesaCertaImpressora( 4619): 	at java.lang.Thread.run(Thread.java:1012)
+12-22 17:53:36.548 E/MesaCertaImpressora( 4619): Falha ao imprimir
+12-22 17:53:36.548 E/MesaCertaImpressora( 4619): java.lang.Exception: Não consegui conectar à impressora. Confira se ela está ligada e com bateria. Clássico: Não consegui conectar à impressora depois de 5 tentativas. Confira se ela está ligada, pareada e com bateria. Detalhes: conexão segura padrão: read failed, socket might closed or timeout, read ret: -1 | conexão insegura padrão: read failed, socket might closed or timeout, read ret: -1 | canal reflexivo 1: read failed, socket might closed or timeout, read ret: -1 | canal reflexivo 2: read failed, socket might closed or timeout, read ret: -1 | canal reflexivo 3: read failed, socket might closed or timeout, read ret: -1 || BLE: não conectou (código -1)
+12-22 17:53:36.548 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.abrirConexao(ImpressoraBluetooth.kt:152)
+12-22 17:53:36.548 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimirVarias(ImpressoraBluetooth.kt:99)
+12-22 17:53:36.548 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimir(ImpressoraBluetooth.kt:60)
+12-22 17:53:36.548 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:53:36.548 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:53:36.548 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.usar(ServicoImpressao.kt:524)
+12-22 17:53:36.548 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.processarPedido(ServicoImpressao.kt:497)
+12-22 17:53:36.548 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.access$processarPedido(ServicoImpressao.kt:36)
+12-22 17:53:36.548 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:53:36.548 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:53:36.548 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.Esteira$DaVez.fazer(Posto.kt:105)
+12-22 17:53:36.548 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao._init_$lambda$15(ServicoImpressao.kt:101)
+12-22 17:53:36.548 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.$r8$lambda$8H4LQJd3ipvTQXougTRmny9koGQ(Unknown Source:0)
+12-22 17:53:36.548 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$$ExternalSyntheticLambda0.run(Unknown Source:0)
+12-22 17:53:36.548 E/MesaCertaImpressora( 4619): 	at java.lang.Thread.run(Thread.java:1012)
+12-22 17:53:36.549 E/MesaCertaServico( 4619): Erro ao imprimir: Não consegui conectar à impressora. Confira se ela está ligada e com bateria. Clássico: Não consegui conectar à impressora depois de 5 tentativas. Confira se ela está ligada, pareada e com bateria. Detalhes: conexão segura padrão: read failed, socket might closed or timeout, read ret: -1 | conexão insegura padrão: read failed, socket might closed or timeout, read ret: -1 | canal reflexivo 1: read failed, socket might closed or timeout, read ret: -1 | canal reflexivo 2: read failed, socket might closed or timeout, read ret: -1 | canal reflexivo 3: read failed, socket might closed or timeout, read ret: -1 || BLE: não conectou (código -1)
+12-22 17:53:43.288 W/MesaCertaImpressora( 4619): Tentativa "conexão segura padrão" falhou: read failed, socket might closed or timeout, read ret: -1
+12-22 17:53:43.288 W/MesaCertaImpressora( 4619): java.io.IOException: read failed, socket might closed or timeout, read ret: -1
+12-22 17:53:43.288 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.readAll(BluetoothSocket.java:924)
+12-22 17:53:43.288 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.readInt(BluetoothSocket.java:938)
+12-22 17:53:43.288 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.connect(BluetoothSocket.java:502)
+12-22 17:53:43.288 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.conectar(ImpressoraBluetooth.kt:228)
+12-22 17:53:43.288 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.abrirConexao(ImpressoraBluetooth.kt:142)
+12-22 17:53:43.288 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimirVarias(ImpressoraBluetooth.kt:99)
+12-22 17:53:43.288 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimir(ImpressoraBluetooth.kt:60)
+12-22 17:53:43.288 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:53:43.288 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:53:43.288 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.usar(ServicoImpressao.kt:524)
+12-22 17:53:43.288 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.processarPedido(ServicoImpressao.kt:497)
+12-22 17:53:43.288 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.access$processarPedido(ServicoImpressao.kt:36)
+12-22 17:53:43.288 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:53:43.288 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:53:43.288 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.Esteira$DaVez.fazer(Posto.kt:105)
+12-22 17:53:43.288 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao._init_$lambda$15(ServicoImpressao.kt:101)
+12-22 17:53:43.288 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.$r8$lambda$8H4LQJd3ipvTQXougTRmny9koGQ(Unknown Source:0)
+12-22 17:53:43.288 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$$ExternalSyntheticLambda0.run(Unknown Source:0)
+12-22 17:53:43.288 W/MesaCertaImpressora( 4619): 	at java.lang.Thread.run(Thread.java:1012)
+12-22 17:53:48.816 W/MesaCertaImpressora( 4619): Tentativa "conexão insegura padrão" falhou: read failed, socket might closed or timeout, read ret: -1
+12-22 17:53:48.816 W/MesaCertaImpressora( 4619): java.io.IOException: read failed, socket might closed or timeout, read ret: -1
+12-22 17:53:48.816 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.readAll(BluetoothSocket.java:924)
+12-22 17:53:48.816 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.readInt(BluetoothSocket.java:938)
+12-22 17:53:48.816 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.connect(BluetoothSocket.java:502)
+12-22 17:53:48.816 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.conectar(ImpressoraBluetooth.kt:228)
+12-22 17:53:48.816 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.abrirConexao(ImpressoraBluetooth.kt:142)
+12-22 17:53:48.816 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimirVarias(ImpressoraBluetooth.kt:99)
+12-22 17:53:48.816 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimir(ImpressoraBluetooth.kt:60)
+12-22 17:53:48.816 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:53:48.816 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:53:48.816 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.usar(ServicoImpressao.kt:524)
+12-22 17:53:48.816 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.processarPedido(ServicoImpressao.kt:497)
+12-22 17:53:48.816 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.access$processarPedido(ServicoImpressao.kt:36)
+12-22 17:53:48.816 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:53:48.816 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:53:48.816 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.Esteira$DaVez.fazer(Posto.kt:105)
+12-22 17:53:48.816 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao._init_$lambda$15(ServicoImpressao.kt:101)
+12-22 17:53:48.816 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.$r8$lambda$8H4LQJd3ipvTQXougTRmny9koGQ(Unknown Source:0)
+12-22 17:53:48.816 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$$ExternalSyntheticLambda0.run(Unknown Source:0)
+12-22 17:53:48.816 W/MesaCertaImpressora( 4619): 	at java.lang.Thread.run(Thread.java:1012)
+12-22 17:53:54.347 W/MesaCertaImpressora( 4619): Tentativa "canal reflexivo 1" falhou: read failed, socket might closed or timeout, read ret: -1
+12-22 17:53:54.347 W/MesaCertaImpressora( 4619): java.io.IOException: read failed, socket might closed or timeout, read ret: -1
+12-22 17:53:54.347 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.readAll(BluetoothSocket.java:924)
+12-22 17:53:54.347 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.waitSocketSignal(BluetoothSocket.java:877)
+12-22 17:53:54.347 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.connect(BluetoothSocket.java:517)
+12-22 17:53:54.347 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.conectar(ImpressoraBluetooth.kt:228)
+12-22 17:53:54.347 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.abrirConexao(ImpressoraBluetooth.kt:142)
+12-22 17:53:54.347 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimirVarias(ImpressoraBluetooth.kt:99)
+12-22 17:53:54.347 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimir(ImpressoraBluetooth.kt:60)
+12-22 17:53:54.347 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:53:54.347 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:53:54.347 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.usar(ServicoImpressao.kt:524)
+12-22 17:53:54.347 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.processarPedido(ServicoImpressao.kt:497)
+12-22 17:53:54.347 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.access$processarPedido(ServicoImpressao.kt:36)
+12-22 17:53:54.347 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:53:54.347 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:53:54.347 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.Esteira$DaVez.fazer(Posto.kt:105)
+12-22 17:53:54.347 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao._init_$lambda$15(ServicoImpressao.kt:101)
+12-22 17:53:54.347 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.$r8$lambda$8H4LQJd3ipvTQXougTRmny9koGQ(Unknown Source:0)
+12-22 17:53:54.347 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$$ExternalSyntheticLambda0.run(Unknown Source:0)
+12-22 17:53:54.347 W/MesaCertaImpressora( 4619): 	at java.lang.Thread.run(Thread.java:1012)
+12-22 17:53:55.797 W/MesaCertaServico( 4619): A impressora (Bar) não responde: dando a vez para a outra
+12-22 17:53:55.798 W/MesaCertaImpressora( 4619): Tentativa "canal reflexivo 2" falhou: read failed, socket might closed or timeout, read ret: -1
+12-22 17:53:55.798 W/MesaCertaImpressora( 4619): java.io.IOException: read failed, socket might closed or timeout, read ret: -1
+12-22 17:53:55.798 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.readAll(BluetoothSocket.java:924)
+12-22 17:53:55.798 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.waitSocketSignal(BluetoothSocket.java:877)
+12-22 17:53:55.798 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.connect(BluetoothSocket.java:517)
+12-22 17:53:55.798 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.conectar(ImpressoraBluetooth.kt:228)
+12-22 17:53:55.798 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.abrirConexao(ImpressoraBluetooth.kt:142)
+12-22 17:53:55.798 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimirVarias(ImpressoraBluetooth.kt:99)
+12-22 17:53:55.798 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimir(ImpressoraBluetooth.kt:60)
+12-22 17:53:55.798 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:53:55.798 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:53:55.798 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.usar(ServicoImpressao.kt:524)
+12-22 17:53:55.798 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.processarPedido(ServicoImpressao.kt:497)
+12-22 17:53:55.798 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.access$processarPedido(ServicoImpressao.kt:36)
+12-22 17:53:55.798 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:53:55.798 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:53:55.798 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.Esteira$DaVez.fazer(Posto.kt:105)
+12-22 17:53:55.798 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao._init_$lambda$15(ServicoImpressao.kt:101)
+12-22 17:53:55.798 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.$r8$lambda$8H4LQJd3ipvTQXougTRmny9koGQ(Unknown Source:0)
+12-22 17:53:55.798 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$$ExternalSyntheticLambda0.run(Unknown Source:0)
+12-22 17:53:55.798 W/MesaCertaImpressora( 4619): 	at java.lang.Thread.run(Thread.java:1012)
+12-22 17:53:56.200 E/MesaCertaImpressora( 4619): Falha ao imprimir
+12-22 17:53:56.200 E/MesaCertaImpressora( 4619): java.lang.Exception: Não consegui conectar à impressora: ela não respondeu, e a outra estava esperando a vez
+12-22 17:53:56.200 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.conferirAVez(ImpressoraBluetooth.kt:159)
+12-22 17:53:56.200 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.abrirConexao(ImpressoraBluetooth.kt:146)
+12-22 17:53:56.200 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimirVarias(ImpressoraBluetooth.kt:99)
+12-22 17:53:56.200 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimir(ImpressoraBluetooth.kt:60)
+12-22 17:53:56.200 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:53:56.200 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:53:56.200 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.usar(ServicoImpressao.kt:524)
+12-22 17:53:56.200 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.processarPedido(ServicoImpressao.kt:497)
+12-22 17:53:56.200 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.access$processarPedido(ServicoImpressao.kt:36)
+12-22 17:53:56.200 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:53:56.200 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:53:56.200 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.Esteira$DaVez.fazer(Posto.kt:105)
+12-22 17:53:56.200 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao._init_$lambda$15(ServicoImpressao.kt:101)
+12-22 17:53:56.200 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.$r8$lambda$8H4LQJd3ipvTQXougTRmny9koGQ(Unknown Source:0)
+12-22 17:53:56.200 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$$ExternalSyntheticLambda0.run(Unknown Source:0)
+12-22 17:53:56.200 E/MesaCertaImpressora( 4619): 	at java.lang.Thread.run(Thread.java:1012)
+12-22 17:53:56.200 E/MesaCertaServico( 4619): Erro ao imprimir: Não consegui conectar à impressora: ela não respondeu, e a outra estava esperando a vez
+12-22 17:54:05.087 W/MesaCertaImpressora( 4619): Tentativa "conexão segura padrão" falhou: read failed, socket might closed or timeout, read ret: -1
+12-22 17:54:05.087 W/MesaCertaImpressora( 4619): java.io.IOException: read failed, socket might closed or timeout, read ret: -1
+12-22 17:54:05.087 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.readAll(BluetoothSocket.java:924)
+12-22 17:54:05.087 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.readInt(BluetoothSocket.java:938)
+12-22 17:54:05.087 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.connect(BluetoothSocket.java:502)
+12-22 17:54:05.087 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.conectar(ImpressoraBluetooth.kt:228)
+12-22 17:54:05.087 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.abrirConexao(ImpressoraBluetooth.kt:142)
+12-22 17:54:05.087 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimirVarias(ImpressoraBluetooth.kt:99)
+12-22 17:54:05.087 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimir(ImpressoraBluetooth.kt:60)
+12-22 17:54:05.087 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:54:05.087 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:54:05.087 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.usar(ServicoImpressao.kt:524)
+12-22 17:54:05.087 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.processarPedido(ServicoImpressao.kt:497)
+12-22 17:54:05.087 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.access$processarPedido(ServicoImpressao.kt:36)
+12-22 17:54:05.087 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:54:05.087 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:54:05.087 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.Esteira$DaVez.fazer(Posto.kt:105)
+12-22 17:54:05.087 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao._init_$lambda$15(ServicoImpressao.kt:101)
+12-22 17:54:05.087 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.$r8$lambda$8H4LQJd3ipvTQXougTRmny9koGQ(Unknown Source:0)
+12-22 17:54:05.087 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$$ExternalSyntheticLambda0.run(Unknown Source:0)
+12-22 17:54:05.087 W/MesaCertaImpressora( 4619): 	at java.lang.Thread.run(Thread.java:1012)
+12-22 17:54:10.617 W/MesaCertaImpressora( 4619): Tentativa "conexão insegura padrão" falhou: read failed, socket might closed or timeout, read ret: -1
+12-22 17:54:10.617 W/MesaCertaImpressora( 4619): java.io.IOException: read failed, socket might closed or timeout, read ret: -1
+12-22 17:54:10.617 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.readAll(BluetoothSocket.java:924)
+12-22 17:54:10.617 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.readInt(BluetoothSocket.java:938)
+12-22 17:54:10.617 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.connect(BluetoothSocket.java:502)
+12-22 17:54:10.617 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.conectar(ImpressoraBluetooth.kt:228)
+12-22 17:54:10.617 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.abrirConexao(ImpressoraBluetooth.kt:142)
+12-22 17:54:10.617 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimirVarias(ImpressoraBluetooth.kt:99)
+12-22 17:54:10.617 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimir(ImpressoraBluetooth.kt:60)
+12-22 17:54:10.617 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:54:10.617 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:54:10.617 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.usar(ServicoImpressao.kt:524)
+12-22 17:54:10.617 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.processarPedido(ServicoImpressao.kt:497)
+12-22 17:54:10.617 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.access$processarPedido(ServicoImpressao.kt:36)
+12-22 17:54:10.617 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:54:10.617 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:54:10.617 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.Esteira$DaVez.fazer(Posto.kt:105)
+12-22 17:54:10.617 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao._init_$lambda$15(ServicoImpressao.kt:101)
+12-22 17:54:10.617 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.$r8$lambda$8H4LQJd3ipvTQXougTRmny9koGQ(Unknown Source:0)
+12-22 17:54:10.617 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$$ExternalSyntheticLambda0.run(Unknown Source:0)
+12-22 17:54:10.617 W/MesaCertaImpressora( 4619): 	at java.lang.Thread.run(Thread.java:1012)
+12-22 17:54:16.147 W/MesaCertaImpressora( 4619): Tentativa "canal reflexivo 1" falhou: read failed, socket might closed or timeout, read ret: -1
+12-22 17:54:16.147 W/MesaCertaImpressora( 4619): java.io.IOException: read failed, socket might closed or timeout, read ret: -1
+12-22 17:54:16.147 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.readAll(BluetoothSocket.java:924)
+12-22 17:54:16.147 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.waitSocketSignal(BluetoothSocket.java:877)
+12-22 17:54:16.147 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.connect(BluetoothSocket.java:517)
+12-22 17:54:16.147 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.conectar(ImpressoraBluetooth.kt:228)
+12-22 17:54:16.147 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.abrirConexao(ImpressoraBluetooth.kt:142)
+12-22 17:54:16.147 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimirVarias(ImpressoraBluetooth.kt:99)
+12-22 17:54:16.147 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimir(ImpressoraBluetooth.kt:60)
+12-22 17:54:16.147 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:54:16.147 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:54:16.147 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.usar(ServicoImpressao.kt:524)
+12-22 17:54:16.147 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.processarPedido(ServicoImpressao.kt:497)
+12-22 17:54:16.147 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.access$processarPedido(ServicoImpressao.kt:36)
+12-22 17:54:16.147 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:54:16.147 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:54:16.147 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.Esteira$DaVez.fazer(Posto.kt:105)
+12-22 17:54:16.147 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao._init_$lambda$15(ServicoImpressao.kt:101)
+12-22 17:54:16.147 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.$r8$lambda$8H4LQJd3ipvTQXougTRmny9koGQ(Unknown Source:0)
+12-22 17:54:16.147 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$$ExternalSyntheticLambda0.run(Unknown Source:0)
+12-22 17:54:16.147 W/MesaCertaImpressora( 4619): 	at java.lang.Thread.run(Thread.java:1012)
+12-22 17:54:21.676 W/MesaCertaImpressora( 4619): Tentativa "canal reflexivo 2" falhou: read failed, socket might closed or timeout, read ret: -1
+12-22 17:54:21.676 W/MesaCertaImpressora( 4619): java.io.IOException: read failed, socket might closed or timeout, read ret: -1
+12-22 17:54:21.676 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.readAll(BluetoothSocket.java:924)
+12-22 17:54:21.676 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.waitSocketSignal(BluetoothSocket.java:877)
+12-22 17:54:21.676 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.connect(BluetoothSocket.java:517)
+12-22 17:54:21.676 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.conectar(ImpressoraBluetooth.kt:228)
+12-22 17:54:21.676 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.abrirConexao(ImpressoraBluetooth.kt:142)
+12-22 17:54:21.676 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimirVarias(ImpressoraBluetooth.kt:99)
+12-22 17:54:21.676 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimir(ImpressoraBluetooth.kt:60)
+12-22 17:54:21.676 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:54:21.676 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:54:21.676 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.usar(ServicoImpressao.kt:524)
+12-22 17:54:21.676 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.processarPedido(ServicoImpressao.kt:497)
+12-22 17:54:21.676 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.access$processarPedido(ServicoImpressao.kt:36)
+12-22 17:54:21.676 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:54:21.676 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:54:21.676 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.Esteira$DaVez.fazer(Posto.kt:105)
+12-22 17:54:21.676 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao._init_$lambda$15(ServicoImpressao.kt:101)
+12-22 17:54:21.676 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.$r8$lambda$8H4LQJd3ipvTQXougTRmny9koGQ(Unknown Source:0)
+12-22 17:54:21.676 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$$ExternalSyntheticLambda0.run(Unknown Source:0)
+12-22 17:54:21.676 W/MesaCertaImpressora( 4619): 	at java.lang.Thread.run(Thread.java:1012)
+12-22 17:54:27.206 W/MesaCertaImpressora( 4619): Tentativa "canal reflexivo 3" falhou: read failed, socket might closed or timeout, read ret: -1
+12-22 17:54:27.206 W/MesaCertaImpressora( 4619): java.io.IOException: read failed, socket might closed or timeout, read ret: -1
+12-22 17:54:27.206 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.readAll(BluetoothSocket.java:924)
+12-22 17:54:27.206 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.waitSocketSignal(BluetoothSocket.java:877)
+12-22 17:54:27.206 W/MesaCertaImpressora( 4619): 	at android.bluetooth.BluetoothSocket.connect(BluetoothSocket.java:517)
+12-22 17:54:27.206 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.conectar(ImpressoraBluetooth.kt:228)
+12-22 17:54:27.206 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.abrirConexao(ImpressoraBluetooth.kt:142)
+12-22 17:54:27.206 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimirVarias(ImpressoraBluetooth.kt:99)
+12-22 17:54:27.206 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimir(ImpressoraBluetooth.kt:60)
+12-22 17:54:27.206 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:54:27.206 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:54:27.206 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.usar(ServicoImpressao.kt:524)
+12-22 17:54:27.206 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.processarPedido(ServicoImpressao.kt:497)
+12-22 17:54:27.206 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.access$processarPedido(ServicoImpressao.kt:36)
+12-22 17:54:27.206 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:54:27.206 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:54:27.206 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.Esteira$DaVez.fazer(Posto.kt:105)
+12-22 17:54:27.206 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao._init_$lambda$15(ServicoImpressao.kt:101)
+12-22 17:54:27.206 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.$r8$lambda$8H4LQJd3ipvTQXougTRmny9koGQ(Unknown Source:0)
+12-22 17:54:27.206 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$$ExternalSyntheticLambda0.run(Unknown Source:0)
+12-22 17:54:27.206 W/MesaCertaImpressora( 4619): 	at java.lang.Thread.run(Thread.java:1012)
+12-22 17:54:27.607 W/MesaCertaImpressora( 4619): Clássico falhou
+12-22 17:54:27.607 W/MesaCertaImpressora( 4619): java.lang.Exception: Não consegui conectar à impressora depois de 5 tentativas. Confira se ela está ligada, pareada e com bateria. Detalhes: conexão segura padrão: read failed, socket might closed or timeout, read ret: -1 | conexão insegura padrão: read failed, socket might closed or timeout, read ret: -1 | canal reflexivo 1: read failed, socket might closed or timeout, read ret: -1 | canal reflexivo 2: read failed, socket might closed or timeout, read ret: -1 | canal reflexivo 3: read failed, socket might closed or timeout, read ret: -1
+12-22 17:54:27.607 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.conectar(ImpressoraBluetooth.kt:248)
+12-22 17:54:27.607 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.abrirConexao(ImpressoraBluetooth.kt:142)
+12-22 17:54:27.607 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimirVarias(ImpressoraBluetooth.kt:99)
+12-22 17:54:27.607 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimir(ImpressoraBluetooth.kt:60)
+12-22 17:54:27.607 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:54:27.607 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:54:27.607 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.usar(ServicoImpressao.kt:524)
+12-22 17:54:27.607 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.processarPedido(ServicoImpressao.kt:497)
+12-22 17:54:27.607 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.access$processarPedido(ServicoImpressao.kt:36)
+12-22 17:54:27.607 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:54:27.607 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:54:27.607 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.Esteira$DaVez.fazer(Posto.kt:105)
+12-22 17:54:27.607 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao._init_$lambda$15(ServicoImpressao.kt:101)
+12-22 17:54:27.607 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.$r8$lambda$8H4LQJd3ipvTQXougTRmny9koGQ(Unknown Source:0)
+12-22 17:54:27.607 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$$ExternalSyntheticLambda0.run(Unknown Source:0)
+12-22 17:54:27.607 W/MesaCertaImpressora( 4619): 	at java.lang.Thread.run(Thread.java:1012)
+12-22 17:54:39.626 W/MesaCertaImpressora( 4619): BLE falhou
+12-22 17:54:39.626 W/MesaCertaImpressora( 4619): java.io.IOException: não conectou (código -1)
+12-22 17:54:39.626 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.BleSaida$Companion.abrir(BleSaida.kt:140)
+12-22 17:54:39.626 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.abrirConexao(ImpressoraBluetooth.kt:138)
+12-22 17:54:39.626 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimirVarias(ImpressoraBluetooth.kt:99)
+12-22 17:54:39.626 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimir(ImpressoraBluetooth.kt:60)
+12-22 17:54:39.626 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:54:39.626 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:54:39.626 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.usar(ServicoImpressao.kt:524)
+12-22 17:54:39.626 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.processarPedido(ServicoImpressao.kt:497)
+12-22 17:54:39.626 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.access$processarPedido(ServicoImpressao.kt:36)
+12-22 17:54:39.626 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:54:39.626 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:54:39.626 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.Esteira$DaVez.fazer(Posto.kt:105)
+12-22 17:54:39.626 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao._init_$lambda$15(ServicoImpressao.kt:101)
+12-22 17:54:39.626 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.$r8$lambda$8H4LQJd3ipvTQXougTRmny9koGQ(Unknown Source:0)
+12-22 17:54:39.626 W/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$$ExternalSyntheticLambda0.run(Unknown Source:0)
+12-22 17:54:39.626 W/MesaCertaImpressora( 4619): 	at java.lang.Thread.run(Thread.java:1012)
+12-22 17:54:39.628 E/MesaCertaImpressora( 4619): Falha ao imprimir
+12-22 17:54:39.628 E/MesaCertaImpressora( 4619): java.lang.Exception: Não consegui conectar à impressora. Confira se ela está ligada e com bateria. Clássico: Não consegui conectar à impressora depois de 5 tentativas. Confira se ela está ligada, pareada e com bateria. Detalhes: conexão segura padrão: read failed, socket might closed or timeout, read ret: -1 | conexão insegura padrão: read failed, socket might closed or timeout, read ret: -1 | canal reflexivo 1: read failed, socket might closed or timeout, read ret: -1 | canal reflexivo 2: read failed, socket might closed or timeout, read ret: -1 | canal reflexivo 3: read failed, socket might closed or timeout, read ret: -1 || BLE: não conectou (código -1)
+12-22 17:54:39.628 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.abrirConexao(ImpressoraBluetooth.kt:152)
+12-22 17:54:39.628 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimirVarias(ImpressoraBluetooth.kt:99)
+12-22 17:54:39.628 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ImpressoraBluetooth.imprimir(ImpressoraBluetooth.kt:60)
+12-22 17:54:39.628 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:54:39.628 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$processarPedido$resultado$1.invoke(ServicoImpressao.kt:497)
+12-22 17:54:39.628 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.usar(ServicoImpressao.kt:524)
+12-22 17:54:39.628 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.processarPedido(ServicoImpressao.kt:497)
+12-22 17:54:39.628 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.access$processarPedido(ServicoImpressao.kt:36)
+12-22 17:54:39.628 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:54:39.628 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$agendarImpressao$1.invoke(ServicoImpressao.kt:465)
+12-22 17:54:39.628 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.Esteira$DaVez.fazer(Posto.kt:105)
+12-22 17:54:39.628 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao._init_$lambda$15(ServicoImpressao.kt:101)
+12-22 17:54:39.628 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao.$r8$lambda$8H4LQJd3ipvTQXougTRmny9koGQ(Unknown Source:0)
+12-22 17:54:39.628 E/MesaCertaImpressora( 4619): 	at com.mesacerta.impressora.ServicoImpressao$$ExternalSyntheticLambda0.run(Unknown Source:0)
+12-22 17:54:39.628 E/MesaCertaImpressora( 4619): 	at java.lang.Thread.run(Thread.java:1012)
+12-22 17:54:39.628 E/MesaCertaServico( 4619): Erro ao imprimir: Não consegui conectar à impressora. Confira se ela está ligada e com bateria. Clássico: Não consegui conectar à impressora depois de 5 tentativas. Confira se ela está ligada, pareada e com bateria. Detalhes: conexão segura padrão: read failed, socket might closed or timeout, read ret: -1 | conexão insegura padrão: read failed, socket might closed or timeout, read ret: -1 | canal reflexivo 1: read failed, socket might closed or timeout, read ret: -1 | canal reflexivo 2: read failed, socket might closed or timeout, read ret: -1 | canal reflexivo 3: read failed, socket might closed or timeout, read ret: -1 || BLE: não conectou (código -1)
+12-22 17:56:00.979 I/MesaCertaServico( 6520): Serviço iniciado: ligado no botão. Versão 104, Android 14, Google sdk_gphone64_x86_64, bateria liberada, 2 impressoras
+12-22 17:56:25.135 I/MesaCertaServico( 6520): Pedido cc2d0364-d37e-434d-a7f8-71f6eeec7acc impresso com sucesso
+12-22 17:56:29.134 I/MesaCertaServico( 6520): Pedido 514f8cef-924f-4f8f-bf65-fb666f8bfc47 impresso com sucesso
+12-22 17:56:37.677 I/MesaCertaServico( 6520): Pedido f26faeb1-8b15-4229-bea8-40c31fc1bb24 impresso com sucesso
+12-22 17:56:40.408 I/MesaCertaServico( 6520): Pedido d18a4fb3-da22-4ffd-a94f-f08ba5ee4320 impresso com sucesso
+12-22 17:58:08.446 W/MesaCertaServico( 6520): A impressora (Bar) não responde: dando a vez para a outra
+12-22 17:58:08.533 E/MesaCertaServico( 6520): Erro ao imprimir: Não consegui conectar à impressora. Confira se ela está ligada e com bateria. Clássico: perdeu a vez
+12-22 17:58:10.752 I/MesaCertaServico( 6520): Pedido d8ca3c8e-23c8-4ddb-9cfb-fa09a41d692d impresso com sucesso
+12-22 17:59:12.301 E/MesaCertaServico( 6520): Erro ao imprimir: Não consegui conectar à impressora. Confira se ela está ligada e com bateria. Clássico: failed to connect to /10.0.2.2 (port 9101) from /10.0.2.16 (port 51236) after 5000ms: isConnected failed: ECONNREFUSED (Connection refused)
+12-22 17:59:26.391 I/MesaCertaServico( 6520): Pedido c08cf72e-84f9-4bae-a615-d792242c8939 impresso com sucesso
+12-22 18:00:24.524 E/MesaCertaServico( 6520): Erro ao imprimir: Não consegui conectar à impressora. Confira se ela está ligada e com bateria. Clássico: failed to connect to /10.0.2.2 (port 9101) from /10.0.2.16 (port 58358) after 5000ms: isConnected failed: ECONNREFUSED (Connection refused)
+12-22 18:00:27.024 I/MesaCertaServico( 6520): Pedido 4fa3f758-5d70-4e66-87ce-bf6ba07f9cd0 impresso com sucesso
+12-22 18:00:35.564 I/MesaCertaServico( 6520): Pedido 07682969-2546-4b96-bcba-73f5a38ab402 impresso com sucesso
+12-22 18:01:46.771 I/MesaCertaServico( 6520): Pedido 562bb91f-0257-4f73-a139-db61abf592c5 impresso com sucesso
+12-22 18:01:52.295 E/MesaCertaServico( 6520): Erro ao imprimir: Não consegui conectar à impressora. Confira se ela está ligada e com bateria. Clássico: failed to connect to /10.0.2.2 (port 9100) from /10.0.2.16 (port 43774) after 5000ms: isConnected failed: ECONNREFUSED (Connection refused)
+12-22 18:01:55.318 I/MesaCertaServico( 6520): Pedido 70480c00-3124-425f-9797-469286b626ee impresso com sucesso
+12-22 18:02:15.886 E/MesaCertaServico( 6520): Erro ao imprimir: Não consegui conectar à impressora. Confira se ela está ligada e com bateria. Clássico: failed to connect to /10.0.2.2 (port 9100) from /10.0.2.16 (port 56054) after 5000ms: isConnected failed: ECONNREFUSED (Connection refused)
+12-22 18:02:51.995 E/MesaCertaServico( 6520): Erro ao imprimir: Não consegui conectar à impressora. Confira se ela está ligada e com bateria. Clássico: failed to connect to /10.0.2.2 (port 9100) from /10.0.2.16 (port 41020) after 5000ms: isConnected failed: ECONNREFUSED (Connection refused)
+12-22 18:03:56.169 E/MesaCertaServico( 6520): Erro ao imprimir: Não consegui conectar à impressora. Confira se ela está ligada e com bateria. Clássico: failed to connect to /10.0.2.2 (port 9100) from /10.0.2.16 (port 56054) after 5000ms: isConnected failed: ECONNREFUSED (Connection refused)
+12-22 18:06:01.991 I/MesaCertaServico( 6520): Pedido b9d57e20-49fa-4e6a-97e1-b278e7aa1da2 impresso com sucesso
+12-22 18:06:11.535 E/MesaCertaServico( 6520): Erro ao imprimir: Não consegui conectar à impressora. Confira se ela está ligada e com bateria. Clássico: failed to connect to /10.0.2.2 (port 9100) from /10.0.2.16 (port 37720) after 5000ms: isConnected failed: ECONNREFUSED (Connection refused)
+12-22 18:06:30.397 W/MesaCertaServico( 6520): A impressora (Bar) não responde: dando a vez para a outra
+12-22 18:06:30.483 E/MesaCertaServico( 6520): Erro ao imprimir: Não consegui conectar à impressora. Confira se ela está ligada e com bateria. Clássico: perdeu a vez
+12-22 18:06:34.206 E/MesaCertaServico( 6520): Erro ao imprimir: Não consegui conectar à impressora. Confira se ela está ligada e com bateria. Clássico: failed to connect to /10.0.2.2 (port 9100) from /10.0.2.16 (port 57794) after 5000ms: isConnected failed: ECONNREFUSED (Connection refused)
+12-22 18:07:07.539 W/MesaCertaServico( 6520): A impressora (Bar) não responde: dando a vez para a outra
+12-22 18:07:07.612 E/MesaCertaServico( 6520): Erro ao imprimir: Não consegui conectar à impressora. Confira se ela está ligada e com bateria. Clássico: perdeu a vez
+12-22 18:07:11.335 E/MesaCertaServico( 6520): Erro ao imprimir: Não consegui conectar à impressora. Confira se ela está ligada e com bateria. Clássico: failed to connect to /10.0.2.2 (port 9100) from /10.0.2.16 (port 53946) after 5000ms: isConnected failed: ECONNREFUSED (Connection refused)
+12-22 18:07:42.358 I/MesaCertaServico( 6520): Pedido f434537a-1be1-4f05-9972-27790307b321 impresso com sucesso
+12-22 18:08:14.959 I/MesaCertaServico( 6520): Pedido 010112a3-b8d0-49f8-877f-5d42757ee28a impresso com sucesso
+12-22 18:09:03.888 W/MesaCertaServico( 6520): A impressão parou no meio, soltando a conexão
+12-22 18:09:05.896 E/MesaCertaServico( 6520): Erro ao imprimir: Não consegui conectar à impressora. Confira se ela está ligada e com bateria. Clássico: Socket closed
+12-22 18:09:07.641 I/MesaCertaServico( 6520): Pedido 4d342ee8-179d-4d8a-824e-cddeab589243 impresso com sucesso
+12-22 18:09:23.900 I/MesaCertaServico( 6520): Pedido 3edb0a5e-5142-449f-a6d0-8e818340ee2f impresso com sucesso
+12-22 18:09:31.935 I/MesaCertaServico( 6520): Pedido b71a4976-a926-4e57-9de9-1aa7520600a2 impresso com sucesso
+12-22 18:09:38.766 I/MesaCertaServico( 6520): Solicitação 66ea5f24-480b-4f9d-96ae-0c8971f38911 impressa com sucesso
+12-22 18:09:43.985 I/MesaCertaServico( 6520): Pedido a9a35d92-8f3e-48df-9b4b-19c7b74bd4f9 impresso com sucesso
+12-22 18:09:44.496 E/MesaCertaApi( 6520): Falha ao marcar pedido impresso (500)
+12-22 18:09:45.725 I/MesaCertaServico( 6520): Pedido c6762012-c26e-4378-9af5-00f81798170b impresso com sucesso
+12-22 18:09:46.242 E/MesaCertaApi( 6520): Falha ao marcar pedido impresso (500)
+12-22 18:09:52.425 I/MesaCertaServico( 8258): Serviço iniciado: religado pelo Android. Versão 104, Android 14, Google sdk_gphone64_x86_64, bateria liberada, 2 impressoras. Antes: fechado pelo sistema em 22/12 18:09 ()
+12-22 18:09:53.462 E/MesaCertaApi( 8258): Falha ao marcar pedido impresso (500)
+12-22 18:09:54.473 E/MesaCertaApi( 8258): Falha ao marcar pedido impresso (500)
+12-22 18:10:23.592 E/MesaCertaApi( 8258): Falha ao marcar pedido impresso (500)
+12-22 18:10:27.615 E/MesaCertaApi( 8258): Falha ao marcar pedido impresso (500)
+12-22 18:12:06.104 E/MesaCertaServico( 8258): Erro ao imprimir: Não consegui conectar à impressora. Confira se ela está ligada e com bateria. Clássico: failed to connect to /10.0.2.2 (port 9101) from /10.0.2.16 (port 60078) after 5000ms: isConnected failed: ECONNREFUSED (Connection refused)
+12-22 18:12:07.516 I/MesaCertaServico( 8357): Serviço iniciado: religado pelo Android. Versão 104, Android 14, Google sdk_gphone64_x86_64, bateria liberada, 2 impressoras. Antes: fechado pelo sistema em 22/12 18:12 ()
+12-22 18:12:14.805 I/MesaCertaServico( 8357): Pedido 7485a6eb-1d53-4a79-9b54-3debc0ac751c impresso com sucesso
+12-22 18:12:22.362 E/MesaCertaServico( 8357): Erro ao imprimir: Bluetooth está desligado
+12-22 18:12:24.084 E/MesaCertaServico( 8357): Erro ao imprimir: Bluetooth está desligado
+12-22 18:12:34.039 I/MesaCertaServico( 8357): Pedido 39c76012-985b-4ba6-a95f-3c7a47e241ed impresso com sucesso
+12-22 18:12:35.828 I/MesaCertaServico( 8357): Pedido e6b4348a-f1fa-43d4-b10d-c654766ff352 impresso com sucesso
+12-22 18:12:36.328 I/MesaCertaServico( 9024): Serviço iniciado: religado pelo Android. Versão 104, Android 14, Google sdk_gphone64_x86_64, bateria liberada, 2 impressoras. Antes: fechado no celular em 22/12 18:12 ([FORCE STOP] stop com.mesacerta.impressora.debug due to from)
+12-22 18:12:46.652 I/MesaCertaServico( 9024): Pedido da2651a7-181b-4ebe-aeb0-d0d13455acba impresso com sucesso
+12-22 18:13:04.607 I/MesaCertaServico( 9164): Serviço iniciado: religado pelo Android. Versão 104, Android 14, Google sdk_gphone64_x86_64, bateria liberada, 2 impressoras. Antes: fechado no celular em 22/12 18:13 ([FORCE STOP] stop com.mesacerta.impressora.debug due to from)
+12-22 18:13:07.872 I/MesaCertaServico( 9164): Pedido 7fa722e3-c6ac-489b-bb34-b417218c1aa1 impresso com sucesso
+12-22 18:13:10.764 I/MesaCertaServico( 9207): Serviço iniciado: religado pelo Android. Versão 104, Android 14, Google sdk_gphone64_x86_64, bateria liberada. Antes: fechado no celular em 22/12 18:13 ([FORCE STOP] stop com.mesacerta.impressora.debug due to from)
+12-22 18:13:21.063 I/MesaCertaServico( 9207): Pedido e0270ec8-e015-4be1-a7e7-e9e5012b4ba4 impresso com sucesso
+12-22 18:13:24.555 I/MesaCertaServico( 9207): Pedido 91de7143-e554-4dda-9074-afa47d7133ec impresso com sucesso
