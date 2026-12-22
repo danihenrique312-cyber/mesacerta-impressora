@@ -63,6 +63,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: MesaCerta Impressora - build ${{ github.run_number }}
+          name: MesaCerta Impressora - build ${{ github.run_number }}${{ github.ref != 'refs/heads/main' && ' (teste)' || '' }}
+          target_commitish: ${{ github.sha }}
+          # Fora do ramo principal é versão de teste: tem link para baixar, mas não vira a mais recente.
+          prerelease: ${{ github.ref != 'refs/heads/main' }}
           files: MesaCerta-Impressora.apk
           body: "APK gerado automaticamente. Baixe o arquivo abaixo e instale no celular."
