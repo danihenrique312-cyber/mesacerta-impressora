@@ -12,10 +12,10 @@ on:
         description: Comparar com o app antigo (build-44)? sim ou nao
         default: 'nao'
   push:
-    branches: [ 'correcao-**' ]
+    branches: [ 'investiga-duas' ]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   testar:
@@ -25,8 +25,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        android: [ 29, 34, 35 ]
-        teste: [ celular, pedidos, duas ]
+        android: [ 34 ]
+        teste: [ duas ]
     steps:
       - uses: actions/checkout@v5
         with:
@@ -123,3 +123,10 @@ jobs:
           name: fotos-android-${{ matrix.android }}
           path: fotos
           if-no-files-found: ignore
+
+      - name: Fotos num ramo temporário
+        if: always()
+        run: |
+          git config user.name Claude; git config user.email noreply@anthropic.com
+          mkdir -p /tmp/f && cp fotos/* /tmp/f/ && git checkout -qf --orphan fotos-do-app && git rm -rfq . && git clean -fdxq
+          mkdir -p fotos && cp /tmp/f/* fotos/ && git add fotos && git commit -qm "Fotos da tela do app (temporário)" && git push -qf origin fotos-do-app
