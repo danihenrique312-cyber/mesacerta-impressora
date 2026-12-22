@@ -21,11 +21,20 @@ object Config {
     // Acentos no papel (padrão: desligado). Muitas térmicas chinesas não entendem a tabela de
     // acentos e sai "Aa" no lugar de "Açaí"; sem acento sempre sai certo ("Acai").
     const val PREF_ACENTOS = "acentos"
+    // Duas impressoras no mesmo celular: a de cima fica com a cozinha e o caixa, e esta com o bar.
+    // Desligado (padrão), o celular cuida de uma impressora só.
+    const val PREF_DUAS = "duas_impressoras"
+    const val PREF_BAR_MAC = "impressora_bar_mac"
+    const val PREF_BAR_LETRA_GRANDE = "bar_letra_grande"
+    const val PREF_BAR_ACENTOS = "bar_acentos"
     // Hora (em ms) do último contato bem-sucedido com o servidor. Usada ao reiniciar o app
     // para retomar de onde parou, sem deixar pedido sem imprimir.
     const val PREF_ULTIMO_CONTATO_MS = "ultimo_contato_ms"
     // Pedidos que saíram no papel e o servidor ainda não confirmou (ver ServicoImpressao).
     const val PREF_SEM_CONFIRMAR = "impressos_sem_confirmar"
+
+    // Começo da chave que guarda o jeito de conectar que deu certo em cada impressora.
+    const val PREF_JEITO = "jeito_"
 
     // Canal de notificação do serviço em primeiro plano
     const val CANAL_ID = "mesacerta_impressao"

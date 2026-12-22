@@ -87,8 +87,21 @@ class BleSaida private constructor(
             UUID.fromString("0000$it-0000-1000-8000-00805f9b34fb")
         }
 
+        /**
+         * Espera o sinal do Android, de olho em quem pede para desistir (com duas impressoras, a outra
+         * pode estar precisando do Bluetooth).
+         */
+        private fun esperar(sinal: CountDownLatch, segundos: Long, desistir: () -> Boolean): Boolean {
+            val fim = System.nanoTime() + TimeUnit.SECONDS.toNanos(segundos)
+            while (System.nanoTime() < fim) {
+                if (sinal.await(250, TimeUnit.MILLISECONDS)) return true
+                if (desistir()) throw java.io.IOException("parou de tentar")
+            }
+            return sinal.count == 0L
+        }
+
         /** Conecta por BLE e devolve o canal pronto, ou lança exceção explicando o motivo. */
-        fun abrir(contexto: Context, dispositivo: BluetoothDevice): BleSaida {
+        fun abrir(contexto: Context, dispositivo: BluetoothDevice, desistir: () -> Boolean = { false }): BleSaida {
             val estado = Estado()
             val callback = object : BluetoothGattCallback() {
                 override fun onConnectionStateChange(g: BluetoothGatt, status: Int, newState: Int) {
@@ -123,7 +136,7 @@ class BleSaida private constructor(
             } ?: throw java.io.IOException("O Android não abriu a conexão BLE")
 
             try {
-                if (!estado.conectado.await(12, TimeUnit.SECONDS) || estado.desconectou) {
+                if (!esperar(estado.conectado, 12, desistir) || estado.desconectou) {
                     throw java.io.IOException("não conectou (código ${estado.statusConexao})")
                 }
                 if (Build.VERSION.SDK_INT >= 21) {
@@ -131,7 +144,7 @@ class BleSaida private constructor(
                     estado.mtu.await(2, TimeUnit.SECONDS)
                 }
                 if (!gatt.discoverServices()) throw java.io.IOException("não consegui listar os serviços")
-                if (!estado.servicos.await(10, TimeUnit.SECONDS) || estado.statusServicos != BluetoothGatt.GATT_SUCCESS) {
+                if (!esperar(estado.servicos, 10, desistir) || estado.statusServicos != BluetoothGatt.GATT_SUCCESS) {
                     throw java.io.IOException("não listou os serviços (código ${estado.statusServicos})")
                 }
 

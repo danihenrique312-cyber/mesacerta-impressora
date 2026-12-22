@@ -24,7 +24,7 @@ import androidx.core.content.ContextCompat
  * com som no celular, e tocar nele liga de novo.
  */
 /** Por que os pedidos não saem, com o app funcionando. */
-enum class ProblemaImpressora { BLUETOOTH_DESLIGADO, NAO_RESPONDE, PAROU_NO_MEIO }
+enum class ProblemaImpressora { BLUETOOTH_DESLIGADO, NAO_RESPONDE, PAROU_NO_MEIO, BAR_NA_COZINHA }
 
 object VigiaServico {
 
@@ -41,6 +41,8 @@ object VigiaServico {
     private const val CANAL_PARADO = "mesacerta_parado"
     private const val NOTIF_PARADO_ID = 1002
     private const val NOTIF_IMPRESSORA_ID = 1003
+    private const val NOTIF_IMPRESSORA_BAR_ID = 1004
+    private const val NOTIF_LINK_ID = 1005
 
     /** O Android está proibido de fechar o app para economizar bateria? */
     fun bateriaLiberada(context: Context): Boolean =
@@ -74,7 +76,7 @@ object VigiaServico {
     fun cancelar(context: Context) {
         (context.getSystemService(Context.ALARM_SERVICE) as AlarmManager).cancel(pendente(context))
         tirarAviso(context)
-        tirarAvisoImpressora(context)
+        tirarAvisosDasImpressoras(context)
     }
 
     /** O app foi aberto com a impressão ligada: testa a impressora já, se houver pedido esperando. */
@@ -137,23 +139,46 @@ object VigiaServico {
         avisar(context, NOTIF_PARADO_ID, "A impressão parou", texto, tocarDeNovo = false)
     }
 
-    /** O app está ligado, mas a impressora (ou o Bluetooth) não deixa os pedidos saírem. */
-    fun avisarImpressora(context: Context, problema: ProblemaImpressora, pedidos: Int, tocar: Boolean) {
+    /**
+     * O app está ligado, mas a impressora (ou o Bluetooth) não deixa os pedidos saírem. `qual`: com duas
+     * impressoras, a que está com problema; com uma só, null.
+     */
+    fun avisarImpressora(context: Context, problema: ProblemaImpressora, pedidos: Int, tocar: Boolean, qual: Posto? = null) {
         val semImprimir = if (pedidos == 1) "1 pedido sem imprimir" else "$pedidos pedidos sem imprimir"
+        val aImpressora = when {
+            qual == null -> "A impressora"
+            qual.setor == Posto.SETOR_BAR -> "A impressora do bar"
+            else -> "A impressora da cozinha"
+        }
+        val confira = "Confira se ela está ligada, com bateria e perto do celular."
         val (titulo, texto) = when (problema) {
             ProblemaImpressora.BLUETOOTH_DESLIGADO ->
                 (if (pedidos > 0) semImprimir else "Ligue o Bluetooth") to
                     "O Bluetooth do celular está desligado, e sem ele os pedidos não saem na impressora. Toque aqui para ligar."
             ProblemaImpressora.PAROU_NO_MEIO ->
-                "A impressora parou no meio" to
+                "$aImpressora parou no meio" to
                     "Confira o papel e a tampa. O pedido vai sair de novo, do começo."
             ProblemaImpressora.NAO_RESPONDE ->
-                semImprimir to
-                    "A impressora não responde. Confira se ela está ligada, com bateria e perto do celular. " +
+                (if (qual == null) semImprimir else "${qual.nome}: $semImprimir") to
+                    "$aImpressora não responde. $confira " +
                     "Quando ela voltar, sai tudo sozinho. Toque aqui para tentar agora."
+            ProblemaImpressora.BAR_NA_COZINHA ->
+                "Pedidos do bar saindo na cozinha" to
+                    "A impressora do bar não responde. $confira " +
+                    "Quando ela voltar, os pedidos do bar voltam a sair nela."
         }
-        avisar(context, NOTIF_IMPRESSORA_ID, titulo, texto, tocarDeNovo = tocar)
+        avisar(context, idDoAviso(qual), titulo, texto, tocarDeNovo = tocar)
     }
+
+    /** Colaram o link do QR do bar num celular com duas impressoras: a cozinha não imprime. */
+    fun avisarLinkDoBar(context: Context) = avisar(
+        context, NOTIF_LINK_ID, "A cozinha não vai imprimir",
+        "O link colado no app é o do QR do bar. Cole o do QR da cozinha, que serve para as duas impressoras.",
+        tocarDeNovo = false
+    )
+
+    private fun idDoAviso(qual: Posto?): Int =
+        if (qual?.setor == Posto.SETOR_BAR) NOTIF_IMPRESSORA_BAR_ID else NOTIF_IMPRESSORA_ID
 
     private fun avisar(context: Context, id: Int, titulo: String, texto: String, tocarDeNovo: Boolean) {
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -184,7 +209,10 @@ object VigiaServico {
 
     fun tirarAviso(context: Context) = tirar(context, NOTIF_PARADO_ID)
 
-    fun tirarAvisoImpressora(context: Context) = tirar(context, NOTIF_IMPRESSORA_ID)
+    fun tirarAvisoImpressora(context: Context, qual: Posto? = null) = tirar(context, idDoAviso(qual))
+
+    fun tirarAvisosDasImpressoras(context: Context) =
+        listOf(NOTIF_IMPRESSORA_ID, NOTIF_IMPRESSORA_BAR_ID, NOTIF_LINK_ID).forEach { tirar(context, it) }
 
     private fun tirar(context: Context, id: Int) {
         (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancel(id)

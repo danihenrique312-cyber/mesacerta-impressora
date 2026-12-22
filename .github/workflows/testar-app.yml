@@ -1,8 +1,9 @@
 name: Testar o app num celular virtual
 
-# Dois testes, em 3 versões do Android:
+# Três testes, em 3 versões do Android:
 # - celular: bateria, celular parado, app morto pelo sistema, atualização por cima, reinício, desligar.
 # - pedidos: o pedido do servidor até o papel, com a impressora, o Bluetooth e o servidor falhando.
+# - duas: o mesmo, com um celular cuidando da impressora da cozinha e da do bar.
 # Roda quando alguém pede ou num ramo "correcao-...".
 on:
   workflow_dispatch:
@@ -25,7 +26,7 @@ jobs:
       fail-fast: false
       matrix:
         android: [ 29, 34, 35 ]
-        teste: [ celular, pedidos ]
+        teste: [ celular, pedidos, duas ]
     steps:
       - uses: actions/checkout@v5
         with:
@@ -105,3 +106,20 @@ jobs:
           script: |
             if [ -f antiga.apk ]; then LONGO=sim bash testes/pedidos.sh antiga.apk || true; fi
             LONGO=${{ matrix.android == 34 && 'sim' || 'nao' }} bash testes/pedidos.sh falsa.apk
+      - name: Duas impressoras
+        if: matrix.teste == 'duas'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.android }}
+          target: google_apis
+          arch: x86_64
+          force-avd-creation: true
+          disable-animations: true
+          script: bash testes/duas.sh falsa.apk
+      - name: Guardar as fotos da tela
+        if: always() && matrix.teste == 'duas'
+        uses: actions/upload-artifact@v4
+        with:
+          name: fotos-android-${{ matrix.android }}
+          path: fotos
+          if-no-files-found: ignore

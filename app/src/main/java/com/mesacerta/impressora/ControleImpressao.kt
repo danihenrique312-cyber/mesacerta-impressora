@@ -9,6 +9,8 @@ package com.mesacerta.impressora
  *   testando, e os outros esperam. Quando um sai, os que esperavam saem em seguida, na ordem.
  * - Só desiste depois de 3 horas. Antes eram 6 tentativas (9 minutos), e o pedido não saía nem
  *   quando a impressora voltava.
+ * - Celular com duas impressoras: cada uma tem o seu controle. Os pedidos da que está fora podem sair
+ *   na outra (ver Despacho), e aí quem descobre que ela voltou é um teste de conexão, sem papel.
  *
  * A consulta (que decide o que imprimir) e a impressão (que roda em outra thread)
  * usam este objeto ao mesmo tempo, por isso todos os métodos são sincronizados.
@@ -55,9 +57,14 @@ class ControleImpressao(private val relogio: () -> Long = { System.currentTimeMi
     private val desistidos = LinkedHashSet<String>()
     private val concluidos = LinkedHashSet<String>()
 
-    // Falhas seguidas da impressora (de qualquer pedido) e quando testar de novo.
+    // Falhas seguidas da impressora (de qualquer pedido), desde quando, e quando testar de novo.
     private var falhasDaImpressora = 0
+    private var foraDesde: Long? = null
     private var proximoTesteEm = 0L
+    // Teste de conexão, sem pedido (só com duas impressoras). Se ela respondeu, o próximo pedido vai
+    // para ela, mas só um papel que saiu prova que voltou: sem papel, muitas aceitam a conexão.
+    private var testandoConexao = false
+    private var emExperiencia = false
 
     /**
      * Da fila do servidor (do pedido mais antigo para o mais novo), quais mandar para a impressora
@@ -77,6 +84,23 @@ class ControleImpressao(private val relogio: () -> Long = { System.currentTimeMi
                 estado.esperaImpressora -> id == daVez
                 else -> agora >= estado.proximaEm
             }
+            if (pode) estado.naFila = true
+            pode
+        }
+    }
+
+    /**
+     * Com esta impressora fora, quais pedidos dela mandar para a outra agora: os que esperavam e os
+     * novos. Também já saem marcados: quem recebe tem que chamar `liberar` no fim de cada um.
+     */
+    @Synchronized
+    fun escolherParaOutra(fila: List<String>): List<String> {
+        esquecerForaDaFila(fila.toHashSet())
+        val agora = relogio()
+        return fila.filter { id ->
+            if (id in desistidos || id in concluidos) return@filter false
+            val estado = estados.getOrPut(id) { Estado() }
+            val pode = !estado.naFila && (estado.esperaImpressora || agora >= estado.proximaEm)
             if (pode) estado.naFila = true
             pode
         }
@@ -117,10 +141,20 @@ class ControleImpressao(private val relogio: () -> Long = { System.currentTimeMi
         impressoraVoltou()
     }
 
+    /** Saiu na outra impressora. Esta continua sem responder: não muda nada para os outros pedidos. */
+    @Synchronized
+    fun marcarImpressoNaOutra(id: String) {
+        val estado = estados.getOrPut(id) { Estado() }
+        estado.impresso = true
+        estado.esperaImpressora = false
+    }
+
     /** A impressora está funcionando: todos os pedidos que esperavam por ela podem sair. */
     @Synchronized
     fun impressoraVoltou() {
         falhasDaImpressora = 0
+        foraDesde = null
+        emExperiencia = false
         proximoTesteEm = 0L
         for (estado in estados.values) {
             if (!estado.esperaImpressora) continue
@@ -136,7 +170,52 @@ class ControleImpressao(private val relogio: () -> Long = { System.currentTimeMi
     @Synchronized
     fun testarJa(doZero: Boolean = false) {
         proximoTesteEm = 0L
-        if (doZero) falhasDaImpressora = 0
+        if (!doZero) return
+        falhasDaImpressora = 0
+        foraDesde = null
+        emExperiencia = false
+    }
+
+    /** A impressora não respondeu, com ou sem pedido. Devolve quanto esperar para testar de novo. */
+    @Synchronized
+    fun impressoraFalhou(): Long {
+        val agora = relogio()
+        if (foraDesde == null) foraDesde = agora
+        emExperiencia = false
+        val espera = esperaDepoisDe(++falhasDaImpressora)
+        proximoTesteEm = agora + espera
+        return espera
+    }
+
+    /** Pelo que se sabe, um pedido mandado agora sai: a última tentativa deu certo, ou ela voltou a responder. */
+    @Synchronized
+    fun pareceBoa(): Boolean = falhasDaImpressora == 0 || emExperiencia
+
+    /** Faz mais de `ms` que a impressora não responde? */
+    @Synchronized
+    fun foraHaMaisDe(ms: Long): Boolean {
+        val desde = foraDesde ?: return false
+        return !emExperiencia && relogio() - desde >= ms
+    }
+
+    /**
+     * É hora de ver se a impressora voltou, só conectando? Vale quando nenhum pedido espera por ela
+     * (estão saindo na outra) e então ninguém mais testaria. Quem recebe true tem que chamar
+     * `terminouTeste` no fim.
+     */
+    @Synchronized
+    fun deveTestarConexao(): Boolean {
+        val hora = !pareceBoa() && !testandoConexao && relogio() >= proximoTesteEm
+        if (!hora || estados.values.any { it.esperaImpressora }) return false
+        testandoConexao = true
+        return true
+    }
+
+    /** Terminou o teste de conexão. */
+    @Synchronized
+    fun terminouTeste(respondeu: Boolean) {
+        testandoConexao = false
+        if (respondeu) emExperiencia = falhasDaImpressora > 0 else impressoraFalhou()
     }
 
     /** Quantos pedidos estão sem sair por causa da impressora. */
@@ -189,20 +268,27 @@ class ControleImpressao(private val relogio: () -> Long = { System.currentTimeMi
      */
     @Synchronized
     fun registrarFalha(id: String, daImpressora: Boolean): DepoisDaFalha {
-        val agora = relogio()
+        val estado = contarFalha(id, daImpressora)
+        val espera = if (daImpressora) impressoraFalhou() else esperaDepoisDe(estado.falhas)
+        if (!daImpressora) estado.proximaEm = relogio() + espera
+        return tentarOuDesistir(id, estado, espera)
+    }
+
+    /** Tentou sair na outra impressora e lá também não deu: volta a esperar. A falha é da outra, não desta. */
+    @Synchronized
+    fun registrarFalhaNaOutra(id: String): DepoisDaFalha =
+        tentarOuDesistir(id, contarFalha(id, esperaImpressora = true), maxOf(0L, proximoTesteEm - relogio()))
+
+    private fun contarFalha(id: String, esperaImpressora: Boolean): Estado {
         val estado = estados.getOrPut(id) { Estado() }
-        if (estado.falhas == 0) estado.primeiraFalhaEm = agora
+        if (estado.falhas == 0) estado.primeiraFalhaEm = relogio()
         estado.falhas++
-        estado.esperaImpressora = daImpressora
-        val espera: Long
-        if (daImpressora) {
-            espera = esperaDepoisDe(++falhasDaImpressora)
-            proximoTesteEm = agora + espera
-        } else {
-            espera = esperaDepoisDe(estado.falhas)
-            estado.proximaEm = agora + espera
-        }
-        if (agora - estado.primeiraFalhaEm >= PRAZO_MS) {
+        estado.esperaImpressora = esperaImpressora
+        return estado
+    }
+
+    private fun tentarOuDesistir(id: String, estado: Estado, espera: Long): DepoisDaFalha {
+        if (relogio() - estado.primeiraFalhaEm >= PRAZO_MS) {
             estados.remove(id)
             desistidos.add(id)
             while (desistidos.size > MAX_LEMBRADOS) desistidos.remove(desistidos.first())

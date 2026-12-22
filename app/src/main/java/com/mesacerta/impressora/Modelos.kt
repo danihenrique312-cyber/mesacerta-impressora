@@ -13,8 +13,13 @@ data class Pedido(
     val restauranteId: String = "",
     val itens: List<ItemPedido>,
     // Preenchido só quando o pedido veio de casa (delivery ou retirada pelo link)
-    val entrega: Entrega? = null
+    val entrega: Entrega? = null,
+    // "bar" quando os itens são do bar (o servidor separa da comida); null é da cozinha.
+    val setor: String? = null
 ) {
+    /** Pedido do bar saindo na impressora do bar. Quando sai na da cozinha, o servidor põe "(BAR)" na mesa. */
+    val noBar: Boolean get() = setor == Posto.SETOR_BAR && !mesaNumero.endsWith("(BAR)")
+
     /** "Mesa 4", "Entrega #12" ou "Retirada #3" — usado na tela do app. */
     fun rotulo(): String = entrega?.rotulo() ?: "Mesa $mesaNumero"
 }

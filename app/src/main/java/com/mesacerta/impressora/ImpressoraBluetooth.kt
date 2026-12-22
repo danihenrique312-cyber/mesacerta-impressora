@@ -4,6 +4,8 @@ import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothSocket
+import android.content.Context
+import android.os.SystemClock
 import android.util.Log
 import java.io.OutputStream
 import java.util.UUID
@@ -24,14 +26,53 @@ class ImpressoraBluetooth(
         private const val TAG = "MesaCertaImpressora"
         // UUID padrão do perfil serial (SPP) — usado por quase todas as térmicas
         private val SPP_UUID: UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
+        private const val BLE = "BLE"
     }
 
     // Outra thread pode fechar os dois (ver interromper).
     @Volatile private var socket: BluetoothSocket? = null
     @Volatile private var saida: OutputStream? = null
 
+    // Desde quando está conectando, e quando foi o último pedaço do papel (0 = não está). Com duas
+    // impressoras, o serviço confere para uma não segurar a outra.
+    @Volatile private var conectandoDesde = 0L
+    @Volatile private var ultimoEnvioEm = 0L
+    @Volatile private var perdeuAVez = false
+    private val trava = Any()
+
+    // O jeito de conectar que deu certo da última vez. Começar por ele poupa os que nunca funcionam
+    // nesta impressora, que podem levar vários segundos cada um.
+    private val prefs = contexto.getSharedPreferences(Config.PREF_NOME, Context.MODE_PRIVATE)
+    @Volatile private var jeitoCerto: String? = prefs.getString(Config.PREF_JEITO + enderecoMac, null)
+    // Nenhum jeito deu certo: a próxima tentativa usa a ordem de sempre, e a outra volta a esta. Assim,
+    // se a ordem fizer diferença para alguma impressora, uma das duas funciona.
+    private var ordemDeSempre = false
+
+    fun conectandoHa(): Long = quantoFaz(conectandoDesde)
+
+    /** Há quanto tempo o envio não anda. Impressora lenta não conta: cada pedaço que vai recomeça a conta. */
+    fun envioParadoHa(): Long = quantoFaz(ultimoEnvioEm)
+    fun jaConectou(): Boolean = jeitoCerto != null
+
+    private fun quantoFaz(desde: Long): Long = if (desde == 0L) 0L else SystemClock.elapsedRealtime() - desde
+
     @SuppressLint("MissingPermission")
     fun imprimir(dados: ByteArray): ResultadoImpressao = imprimirVarias(listOf(dados))
+
+    /** Só conecta e desconecta, para saber se a impressora voltou. Não sai papel. */
+    fun testarConexao(): ResultadoImpressao = imprimirVarias(emptyList())
+
+    /**
+     * A outra impressora precisa do Bluetooth e esta não responde: para de tentar. Se já conectou, não
+     * faz nada, para não cortar um papel que está saindo.
+     */
+    fun darPassagem() {
+        synchronized(trava) {
+            if (conectandoDesde == 0L) return
+            perdeuAVez = true
+        }
+        fechar()
+    }
 
     /**
      * Imprime várias "vias" (comandas separadas) numa única conexão com a impressora —
@@ -53,19 +94,13 @@ class ImpressoraBluetooth(
         }
 
         return try {
-            try {
-                conectar(adapter, dispositivo)
-            } catch (erroClassico: Exception) {
-                Log.w(TAG, "Bluetooth clássico falhou, tentando BLE", erroClassico)
-                try {
-                    saida = BleSaida.abrir(contexto, dispositivo)
-                    Log.i(TAG, "Conectou usando BLE")
-                } catch (erroBle: Exception) {
-                    throw Exception(
-                        "Não consegui conectar à impressora. Confira se ela está ligada e com bateria. " +
-                            "Clássico: ${erroClassico.message} || BLE: ${erroBle.message}"
-                    )
-                }
+            perdeuAVez = false
+            conectandoDesde = SystemClock.elapsedRealtime()
+            abrirConexao(adapter, dispositivo)
+            synchronized(trava) {
+                conferirAVez()
+                conectandoDesde = 0L
+                ultimoEnvioEm = SystemClock.elapsedRealtime()
             }
             val fluxo = saida ?: throw Exception("Conectou, mas não abriu o canal de envio")
             for ((indice, dados) in listaDados.withIndex()) {
@@ -86,8 +121,48 @@ class ImpressoraBluetooth(
             Log.e(TAG, "Falha ao imprimir", e)
             ResultadoImpressao.Erro(e.message ?: "Erro desconhecido ao imprimir")
         } finally {
+            conectandoDesde = 0L
+            ultimoEnvioEm = 0L
             fechar()
         }
+    }
+
+    /** Bluetooth clássico e, se não der, BLE. Começa pelo BLE se foi ele que deu certo da última vez. */
+    private fun abrirConexao(adapter: BluetoothAdapter, dispositivo: BluetoothDevice) {
+        val primeiro = if (ordemDeSempre) null else jeitoCerto
+        ordemDeSempre = false
+        val erros = linkedMapOf<String, String?>()
+        for (tipo in if (primeiro == BLE) listOf(BLE, "Clássico") else listOf("Clássico", BLE)) {
+            try {
+                if (tipo == BLE) {
+                    saida = BleSaida.abrir(contexto, dispositivo) { perdeuAVez }
+                    Log.i(TAG, "Conectou usando BLE")
+                    lembrarJeito(BLE)
+                } else {
+                    conectar(adapter, dispositivo, primeiro)
+                }
+                return
+            } catch (e: Exception) {
+                conferirAVez()
+                Log.w(TAG, "$tipo falhou", e)
+                erros[tipo] = e.message
+            }
+        }
+        ordemDeSempre = primeiro != null
+        throw Exception(
+            "Não consegui conectar à impressora. Confira se ela está ligada e com bateria. " +
+                "Clássico: ${erros["Clássico"]} || BLE: ${erros[BLE]}"
+        )
+    }
+
+    private fun conferirAVez() {
+        if (perdeuAVez) throw Exception("Não consegui conectar à impressora: ela não respondeu, e a outra estava esperando a vez")
+    }
+
+    private fun lembrarJeito(jeito: String) {
+        if (jeito == jeitoCerto) return
+        jeitoCerto = jeito
+        prefs.edit().putString(Config.PREF_JEITO + enderecoMac, jeito).apply()
     }
 
     /**
@@ -102,6 +177,7 @@ class ImpressoraBluetooth(
             val fim = minOf(pos + tamanho, dados.size)
             fluxo.write(dados, pos, fim - pos)
             fluxo.flush()
+            ultimoEnvioEm = SystemClock.elapsedRealtime()
             pos = fim
             Thread.sleep(60)
         }
@@ -110,9 +186,10 @@ class ImpressoraBluetooth(
     /**
      * Tenta conectar de várias formas diferentes, na ordem. Impressoras diferentes
      * respondem melhor a métodos diferentes — por isso não paramos na primeira falha.
+     * `primeiro`: por qual começar (o que deu certo da última vez), ou null para a ordem de sempre.
      */
     @SuppressLint("MissingPermission")
-    private fun conectar(adapter: BluetoothAdapter, dispositivo: BluetoothDevice) {
+    private fun conectar(adapter: BluetoothAdapter, dispositivo: BluetoothDevice, primeiro: String?) {
         // Cancelar a busca por outros aparelhos antes de conectar é essencial —
         // se o Android ainda estiver "escutando" o Bluetooth em busca de outros
         // dispositivos, a conexão pode falhar ou travar sem motivo aparente.
@@ -142,14 +219,17 @@ class ImpressoraBluetooth(
             }
         )
 
-        for ((nomeTentativa, criarSocket) in tentativas) {
+        for ((nomeTentativa, criarSocket) in tentativas.sortedBy { it.first != primeiro }) {
+            conferirAVez()
             try {
                 val novoSocket = criarSocket()
                 socket = novoSocket
+                conferirAVez() // perdeu a vez antes de o serviço ter o que fechar
                 novoSocket.connect()
                 // Deu certo — usa esse socket e para de tentar
                 saida = novoSocket.outputStream
                 Log.i(TAG, "Conectou usando: $nomeTentativa")
+                lembrarJeito(nomeTentativa)
                 return
             } catch (e: Exception) {
                 fechar() // o Android pede para fechar a conexão que não deu certo

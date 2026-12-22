@@ -22,15 +22,21 @@ object ComandaBuilder {
     // Código da tabela PC850 no comando ESC t (é o 2 em praticamente toda térmica ESC/POS).
     private const val TABELA_PC850 = 2
 
-    // Letra grande (papel de 80 mm): todo o texto sai com o dobro da largura e da altura,
-    // e o título com o triplo. Vem ligada; dá pra desligar na tela do app (papel de 58 mm).
-    @Volatile
-    var letraGrande: Boolean = true
+    /** Como a letra sai no papel. Cada impressora tem a sua: a do bar pode ser menor que a da cozinha. */
+    class Letra {
+        // Letra grande (papel de 80 mm): todo o texto sai com o dobro da largura e da altura,
+        // e o título com o triplo. Vem ligada; dá pra desligar na tela do app (papel de 58 mm).
+        @Volatile
+        var grande: Boolean = true
 
-    // Acentos no papel. Desligado (padrão): "Açaí" sai "Acai", que qualquer térmica imprime certo.
-    // Ligado: manda os acentos na tabela PC850, só pra impressora que entende essa tabela.
-    @Volatile
-    var acentos: Boolean = false
+        // Acentos no papel. Desligado (padrão): "Açaí" sai "Acai", que qualquer térmica imprime certo.
+        // Ligado: manda os acentos na tabela PC850, só pra impressora que entende essa tabela.
+        @Volatile
+        var acentos: Boolean = false
+    }
+
+    val letraDaCozinha = Letra()
+    val letraDoBar = Letra()
 
     // Colunas da letra normal (1x) no papel de 80 mm. Conta 42 e não 48 pra caber também
     // nas térmicas de 80 mm com área de impressão menor (512 pontos por linha).
@@ -42,7 +48,9 @@ object ComandaBuilder {
     private const val TITULO = 2
 
     /** Bytes da impressão + quantas colunas cabem com o tamanho de letra em uso. */
-    class Saida(val grande: Boolean) : ByteArrayOutputStream() {
+    class Saida(letra: Letra) : ByteArrayOutputStream() {
+        val grande = letra.grande
+        val acentos = letra.acentos
         var colunas: Int = if (grande) COLUNAS_80MM / 2 else LARGURA
     }
 
@@ -55,15 +63,18 @@ object ComandaBuilder {
 
     /**
      * Monta a comanda inteira (as duas vias) pronta pra mandar pra impressora
-     * numa única chamada.
+     * numa única chamada. Na impressora do bar sai uma via só: a do caixa fica com a
+     * cozinha e com a conta (igual na impressão pelo computador).
      */
-    fun montarComanda(pedido: Pedido): ByteArray {
-        val out = Saida(letraGrande)
+    fun montarComanda(pedido: Pedido, letra: Letra = letraDaCozinha): ByteArray {
+        val out = Saida(letra)
 
         // Reset da impressora — só uma vez, no início de tudo
         iniciarImpressora(out)
 
-        if (pedido.imprimirDuasVias) {
+        if (pedido.noBar) {
+            escreverViaCozinha(out, pedido)
+        } else if (pedido.imprimirDuasVias) {
             escreverViaCozinha(out, pedido)
             // Espaço extra entre as vias (sem cortar aqui)
             repeat(LINHAS_ENTRE_VIAS) {
@@ -91,8 +102,8 @@ object ComandaBuilder {
      * Usado quando o garçom pede pra "Imprimir comanda" (não é a impressão
      * automática de cada pedido, é o extrato acumulado inteiro).
      */
-    fun montarResumoComanda(comanda: ComandaCompleta): ByteArray {
-        val out = Saida(letraGrande)
+    fun montarResumoComanda(comanda: ComandaCompleta, letra: Letra = letraDaCozinha): ByteArray {
+        val out = Saida(letra)
         iniciarImpressora(out)
 
         out.write(byteArrayOf(ESC.toByte(), 'a'.code.toByte(), 1))
@@ -142,13 +153,17 @@ object ComandaBuilder {
         return out.toByteArray()
     }
 
-    /** Papel de teste, pedido na tela do app: mostra se a impressora, o tamanho da letra e os acentos estão certos. */
-    fun montarTeste(restaurante: String): ByteArray {
-        val out = Saida(letraGrande)
+    /**
+     * Papel de teste, pedido na tela do app: mostra se a impressora, o tamanho da letra e os acentos
+     * estão certos. `qual`: com duas impressoras, diz qual é esta, para não ficarem trocadas.
+     */
+    fun montarTeste(restaurante: String, letra: Letra = letraDaCozinha, qual: String? = null): ByteArray {
+        val out = Saida(letra)
         iniciarImpressora(out)
         out.write(byteArrayOf(ESC.toByte(), 'a'.code.toByte(), 1))
         tamanho(out, TITULO)
         escreverLinha(out, "TESTE")
+        if (qual != null) escreverLinha(out, qual.uppercase())
         tamanho(out, NORMAL)
         escreverLinha(out, restaurante)
         escreverLinha(out, "-".repeat(out.colunas))
@@ -181,6 +196,7 @@ object ComandaBuilder {
     /**
      * Via da cozinha: itens e observações, sem preço — é só pra saber o que fazer.
      * Também sai o nome e telefone do cliente, pra não ter dúvida de quem é.
+     * No bar é a mesma via, com outro nome.
      */
     private fun escreverViaCozinha(out: Saida, pedido: Pedido) {
         out.write(byteArrayOf(ESC.toByte(), 'a'.code.toByte(), 1))
@@ -188,7 +204,7 @@ object ComandaBuilder {
         escreverLinha(out, pedido.entrega?.titulo() ?: "MESA ${pedido.mesaNumero}")
         tamanho(out, NORMAL)
         out.write(byteArrayOf(ESC.toByte(), 'E'.code.toByte(), 1))
-        escreverLinha(out, "VIA COZINHA")
+        escreverLinha(out, if (pedido.noBar) "BAR" else if (pedido.setor == Posto.SETOR_BAR) "PEDIDO DO BAR" else "VIA COZINHA")
         out.write(byteArrayOf(ESC.toByte(), 'E'.code.toByte(), 0))
         escreverSeAtrasou(out, pedido)
 
@@ -639,7 +655,7 @@ object ComandaBuilder {
     private fun escreverLinha(out: Saida, texto: String) {
         for (linha in texto.split("\n")) {
             for (pedaco in quebrarEmLinhas(linha, out.colunas)) {
-                out.write(paraPc850(pedaco))
+                out.write(paraPc850(pedaco, out.acentos))
                 out.write('\n'.code)
             }
         }
@@ -714,7 +730,7 @@ object ComandaBuilder {
      * Converte o texto para a tabela PC850. Letra que não está na tabela perde o
      * acento (ex.: "ŝ" vira "s"); emoji e outros símbolos são deixados de fora.
      */
-    private fun paraPc850(texto: String): ByteArray {
+    private fun paraPc850(texto: String, acentos: Boolean): ByteArray {
         val saida = ByteArrayOutputStream()
         var i = 0
         while (i < texto.length) {

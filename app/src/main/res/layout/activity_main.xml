@@ -62,6 +62,7 @@
         </LinearLayout>
 
         <TextView
+            android:id="@+id/rotuloImpressora"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Impressora Bluetooth:"
@@ -76,7 +77,72 @@
             android:layout_height="wrap_content"
             android:background="#FFFFFF"
             android:padding="12dp"
-            android:layout_marginBottom="20dp" />
+            android:layout_marginBottom="8dp" />
+
+        <CheckBox
+            android:id="@+id/checkDuas"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:checked="false"
+            android:text="Este celular também cuida da impressora do bar"
+            android:textColor="#2B2620"
+            android:textSize="15sp"
+            android:layout_marginBottom="12dp" />
+
+        <!-- Só aparece com a caixa de cima marcada. -->
+        <LinearLayout
+            android:id="@+id/blocoBar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#EADFC4"
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:visibility="gone"
+            android:layout_marginBottom="20dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Impressora do bar:"
+                android:textColor="#2B2620"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="6dp" />
+
+            <Spinner
+                android:id="@+id/spinnerBar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="#FFFFFF"
+                android:padding="12dp"
+                android:layout_marginBottom="8dp" />
+
+            <CheckBox
+                android:id="@+id/checkLetraGrandeBar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="Letra grande no bar (impressora de 80 mm)"
+                android:textColor="#2B2620"
+                android:textSize="15sp" />
+
+            <CheckBox
+                android:id="@+id/checkAcentosBar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="false"
+                android:text="Acentos no bar"
+                android:textColor="#2B2620"
+                android:textSize="15sp"
+                android:layout_marginBottom="8dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Deixe o celular perto das duas impressoras. Embaixo, cole o link do QR da cozinha: ele serve para as duas. O do QR do bar não."
+                android:textColor="#5C5648"
+                android:textSize="13sp" />
+        </LinearLayout>
 
         <TextView
             android:layout_width="wrap_content"

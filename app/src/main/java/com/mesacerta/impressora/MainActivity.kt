@@ -28,7 +28,7 @@ import androidx.core.content.ContextCompat
 
 /**
  * Tela principal do app:
- * - Escolhe a impressora Bluetooth (das já pareadas)
+ * - Escolhe a impressora Bluetooth (das já pareadas) e, se o celular cuidar das duas, a do bar
  * - Digita o "slug" do restaurante (ex: boteco-do-ze)
  * - Liga/desliga o serviço de impressão automática
  * - Mostra o que falta para imprimir (Bluetooth, permissão, impressora pareada, avisos)
@@ -37,6 +37,8 @@ import androidx.core.content.ContextCompat
 class MainActivity : AppCompatActivity() {
 
     private lateinit var spinnerImpressora: Spinner
+    private lateinit var checkDuas: CheckBox
+    private lateinit var spinnerBar: Spinner
     private lateinit var campoSlug: EditText
     private lateinit var campoChave: EditText
     private lateinit var botaoLigar: Button
@@ -47,6 +49,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var blocoPendencia: View
     private lateinit var textoPendencia: TextView
     private lateinit var botaoPendencia: Button
+
+    private companion object {
+        const val ESCOLHA = "Escolha a impressora"
+    }
 
     private var dispositivosPareados = listOf<Pair<String, String>>() // nome to mac
     private val handler = Handler(Looper.getMainLooper())
@@ -67,6 +73,8 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         spinnerImpressora = findViewById(R.id.spinnerImpressora)
+        checkDuas = findViewById(R.id.checkDuas)
+        spinnerBar = findViewById(R.id.spinnerBar)
         campoSlug = findViewById(R.id.campoSlug)
         campoChave = findViewById(R.id.campoChave)
         botaoLigar = findViewById(R.id.botaoLigar)
@@ -84,24 +92,20 @@ class MainActivity : AppCompatActivity() {
         campoSlug.setText(prefs.getString(Config.PREF_RESTAURANTE_SLUG, ""))
         campoChave.setText(prefs.getString(Config.PREF_CHAVE_EQUIPE, ""))
 
-        // Letra grande: vale na hora, até com a impressão ligada.
-        val checkLetraGrande = findViewById<CheckBox>(R.id.checkLetraGrande)
-        checkLetraGrande.isChecked = prefs.getBoolean(Config.PREF_LETRA_GRANDE, true)
-        ComandaBuilder.letraGrande = checkLetraGrande.isChecked
-        checkLetraGrande.setOnCheckedChangeListener { _, marcado ->
-            ComandaBuilder.letraGrande = marcado
-            getSharedPreferences(Config.PREF_NOME, Context.MODE_PRIVATE).edit()
-                .putBoolean(Config.PREF_LETRA_GRANDE, marcado).apply()
-        }
+        // Letra grande e acentos valem na hora, até com a impressão ligada. Acentos: desligado por padrão
+        // (térmica chinesa troca "Açaí" por "Aa").
+        ligarCaixa(R.id.checkLetraGrande, Config.PREF_LETRA_GRANDE, true) { ComandaBuilder.letraDaCozinha.grande = it }
+        ligarCaixa(R.id.checkAcentos, Config.PREF_ACENTOS, false) { ComandaBuilder.letraDaCozinha.acentos = it }
+        ligarCaixa(R.id.checkLetraGrandeBar, Config.PREF_BAR_LETRA_GRANDE, true) { ComandaBuilder.letraDoBar.grande = it }
+        ligarCaixa(R.id.checkAcentosBar, Config.PREF_BAR_ACENTOS, false) { ComandaBuilder.letraDoBar.acentos = it }
 
-        // Acentos: vale na hora. Desligado por padrão (térmica chinesa troca "Açaí" por "Aa").
-        val checkAcentos = findViewById<CheckBox>(R.id.checkAcentos)
-        checkAcentos.isChecked = prefs.getBoolean(Config.PREF_ACENTOS, false)
-        ComandaBuilder.acentos = checkAcentos.isChecked
-        checkAcentos.setOnCheckedChangeListener { _, marcado ->
-            ComandaBuilder.acentos = marcado
-            getSharedPreferences(Config.PREF_NOME, Context.MODE_PRIVATE).edit()
-                .putBoolean(Config.PREF_ACENTOS, marcado).apply()
+        // Duas impressoras: como a escolha da impressora, só vale quando ligarem a impressão.
+        checkDuas.isChecked = prefs.getBoolean(Config.PREF_DUAS, false)
+        mostrarBar()
+        checkDuas.setOnCheckedChangeListener { _, _ ->
+            mostrarBar()
+            carregarImpressoras()
+            if (ServicoImpressao.rodando) avisar("Para valer, desligue e ligue a impressão")
         }
 
         botaoLigar.setOnClickListener { alternarServico() }
@@ -114,6 +118,26 @@ class MainActivity : AppCompatActivity() {
         atualizarBotao()
         iniciarAtualizacaoStatus()
     }
+
+    /** Caixa de marcar que guarda a escolha e vale na hora. */
+    private fun ligarCaixa(id: Int, chave: String, padrao: Boolean, aoMudar: (Boolean) -> Unit) {
+        val prefs = getSharedPreferences(Config.PREF_NOME, Context.MODE_PRIVATE)
+        val caixa = findViewById<CheckBox>(id)
+        caixa.isChecked = prefs.getBoolean(chave, padrao)
+        aoMudar(caixa.isChecked)
+        caixa.setOnCheckedChangeListener { _, marcada ->
+            aoMudar(marcada)
+            prefs.edit().putBoolean(chave, marcada).apply()
+        }
+    }
+
+    private fun mostrarBar() {
+        findViewById<View>(R.id.blocoBar).visibility = if (checkDuas.isChecked) View.VISIBLE else View.GONE
+        findViewById<TextView>(R.id.rotuloImpressora).text =
+            if (checkDuas.isChecked) "Impressora da cozinha (e do caixa):" else "Impressora Bluetooth:"
+    }
+
+    private fun avisar(texto: String) = Toast.makeText(this, texto, Toast.LENGTH_LONG).show()
 
     override fun onStart() {
         super.onStart()
@@ -173,20 +197,35 @@ class MainActivity : AppCompatActivity() {
             pedirParaLigarBluetooth()
         }
         if (podeLer && adapter!!.isEnabled) {
+            val prefs = getSharedPreferences(Config.PREF_NOME, Context.MODE_PRIVATE)
             val escolhida = dispositivosPareados.getOrNull(spinnerImpressora.selectedItemPosition)?.second
-                ?: getSharedPreferences(Config.PREF_NOME, Context.MODE_PRIVATE).getString(Config.PREF_IMPRESSORA_MAC, "")
+                ?: prefs.getString(Config.PREF_IMPRESSORA_MAC, "")
+            val doBar = impressoraDoBar()?.second ?: prefs.getString(Config.PREF_BAR_MAC, "")
             val pareados = adapter.bondedDevices.map { (it.name ?: it.address) to it.address }
             if (pareados != dispositivosPareados) {
                 dispositivosPareados = pareados
-                val lista = ArrayAdapter(this, android.R.layout.simple_spinner_item, pareados.map { it.first })
-                lista.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-                spinnerImpressora.adapter = lista
-                val posicao = pareados.indexOfFirst { it.second == escolhida }
-                if (posicao >= 0) spinnerImpressora.setSelection(posicao)
+                val nomes = nomesNaLista(pareados)
+                preencher(spinnerImpressora, nomes, pareados.indexOfFirst { it.second == escolhida })
+                preencher(spinnerBar, listOf(ESCOLHA) + nomes, pareados.indexOfFirst { it.second == doBar } + 1)
             }
         }
         mostrarPendencia(adapter)
     }
+
+    /** Duas impressoras iguais têm o mesmo nome: aí mostra o fim do endereço de cada uma, para não trocar. */
+    private fun nomesNaLista(pareados: List<Pair<String, String>>): List<String> = pareados.map { (nome, mac) ->
+        if (pareados.count { it.first == nome } > 1) "$nome (${mac.takeLast(5)})" else nome
+    }
+
+    private fun preencher(spinner: Spinner, nomes: List<String>, posicao: Int) {
+        val lista = ArrayAdapter(this, android.R.layout.simple_spinner_item, nomes)
+        lista.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        spinner.adapter = lista
+        if (posicao >= 0) spinner.setSelection(posicao)
+    }
+
+    /** A escolhida para o bar (nome e endereço), ou null. A primeira linha da lista é "Escolha a impressora". */
+    private fun impressoraDoBar(): Pair<String, String>? = dispositivosPareados.getOrNull(spinnerBar.selectedItemPosition - 1)
 
     /** Mostra no alto da tela o que falta para imprimir, com o botão que resolve. */
     private fun mostrarPendencia(adapter: BluetoothAdapter?) {
@@ -201,6 +240,10 @@ class MainActivity : AppCompatActivity() {
             }
             dispositivosPareados.isEmpty() -> Triple(
                 "Nenhuma impressora pareada. Ligue a impressora e pareie nas configurações de Bluetooth do celular.",
+                "Abrir o Bluetooth"
+            ) { abrir(Settings.ACTION_BLUETOOTH_SETTINGS) }
+            checkDuas.isChecked && dispositivosPareados.size < 2 -> Triple(
+                "Só uma impressora pareada. Ligue a outra e pareie também, nas configurações de Bluetooth do celular.",
                 "Abrir o Bluetooth"
             ) { abrir(Settings.ACTION_BLUETOOTH_SETTINGS) }
             !NotificationManagerCompat.from(this).areNotificationsEnabled() -> Triple(
@@ -268,6 +311,15 @@ class MainActivity : AppCompatActivity() {
         val pos = spinnerImpressora.selectedItemPosition
         if (pos < 0 || pos >= dispositivosPareados.size) return
         val (nome, mac) = dispositivosPareados[pos]
+        val doBar = if (checkDuas.isChecked) impressoraDoBar() else null
+        if (checkDuas.isChecked && doBar == null) {
+            avisar("Escolha a impressora do bar")
+            return
+        }
+        if (doBar?.second == mac) {
+            avisar("A mesma impressora está na cozinha e no bar. Escolha outra para o bar.")
+            return
+        }
 
         // Salva a configuração
         val prefs = getSharedPreferences(Config.PREF_NOME, Context.MODE_PRIVATE)
@@ -279,6 +331,8 @@ class MainActivity : AppCompatActivity() {
             }
             putString(Config.PREF_IMPRESSORA_MAC, mac)
             putString(Config.PREF_IMPRESSORA_NOME, nome)
+            putBoolean(Config.PREF_DUAS, doBar != null)
+            if (doBar != null) putString(Config.PREF_BAR_MAC, doBar.second)
             putString(Config.PREF_RESTAURANTE_SLUG, slug)
             putString(Config.PREF_CHAVE_EQUIPE, chave)
             putBoolean(Config.PREF_SERVICO_ATIVO, true)
@@ -318,7 +372,7 @@ class MainActivity : AppCompatActivity() {
         val runnable = object : Runnable {
             override fun run() {
                 textoStatus.text = if (ServicoImpressao.rodando) {
-                    "● ${ServicoImpressao.ultimoStatus}"
+                    ServicoImpressao.ultimoStatus.lines().joinToString("\n") { "● $it" } // uma linha por impressora
                 } else {
                     "○ Desligado"
                 }
