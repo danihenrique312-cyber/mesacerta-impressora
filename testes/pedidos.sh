@@ -54,6 +54,18 @@ tocar() { # toca num botão pelo id
 rolar() { adb shell input swipe $((LARG / 2)) $((ALT * 7 / 10)) $((LARG / 2)) $((ALT * 3 / 10)) 300; }
 ver_tela() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull -q /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1; tr '>' '\n' < /tmp/u.xml | grep "resource-id=\"$PKG:id/$1\"" | sed -E "s/.* text=(\"([^\"]*)\"|'([^']*)').*/\2\3/" | head -1; }
 na_frente() { sh_ dumpsys activity activities | grep -E 'ResumedActivity' | head -1 | sed 's/.*u0 //; s/ .*//'; }
+tocar_texto() { # toca no que tem exatamente esse texto (linha de uma lista aberta)
+  adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull -q /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1
+  local b; b=$(tr '>' '\n' < /tmp/u.xml | grep -F "text=\"$1\"" | tail -1 | sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/')
+  [ -n "$b" ] || return 1
+  # shellcheck disable=SC2086
+  set -- $b; adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2))
+}
+subir() { adb shell input swipe $((LARG / 2)) $((ALT * 3 / 10)) $((LARG / 2)) $((ALT * 8 / 10)) 200; sleep 1; }
+escolher() { subir; tocar "$PKG:id/spinnerImpressora" && sleep 1 && tocar_texto "$1" || ruim "   não achei \"$1\" na lista de impressoras"; sleep 1; }
+na_lista() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull -q /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1; tr '>' '\n' < /tmp/u.xml | grep 'resource-id="android:id/text1"' | sed -E 's/.* text="([^"]*)".*/\1/' | head -1; }
+fechar_teclado() { sh_ dumpsys input_method | grep -q 'mInputShown=true' && adb shell input keyevent KEYCODE_BACK; sleep 1; }
+foto() { mkdir -p fotos; adb exec-out screencap -p > "fotos/$1.png" 2>/dev/null; }
 abrir() { adb shell am start -W -n "$PKG/$CLS.MainActivity" >/dev/null 2>&1; }
 
 configurar() {
@@ -108,6 +120,15 @@ if [ -f real.apk ] && [ "$APK" = falsa.apk ]; then
   if [ $((DEPOIS - FDS)) -lt 12 ]; then certo "   conexões que não deram certo são fechadas ($FDS → $DEPOIS arquivos abertos)"; else ruim "   conexões ficando abertas ($FDS → $DEPOIS)"; fi
   diz "   contou ao painel: $(c eventos | grep '^falhou' | head -1 | cut -c1-150)"
   c "cancelar?mesa=R1" >/dev/null
+  if [ "$TEM_BT" -gt 0 ]; then
+    sleep 5; adb logcat -c; adb shell am stopservice -n "$SVC" >/dev/null 2>&1; sleep 2; c "novo?mesa=R2" >/dev/null
+    adb shell am start-foreground-service -n "$SVC" >/dev/null 2>&1
+    for _ in $(seq 1 60); do case "$(aviso 1001)" in *"Procurando a impressora"*) break;; esac; sleep 0.5; done
+    contem "   a notificação mostra o andamento" 'Procurando a impressora "Teste"' "$(aviso 1001)"
+    adb shell am stopservice -n "$SVC" >/dev/null 2>&1; sleep 3
+    contem "   desligar no meio da tentativa larga a impressora na hora" "Parou de tentar" "$(adb logcat -d | grep -m1 -oE 'Parou de tentar.*')"
+    c "cancelar?mesa=R2" >/dev/null
+  fi
 fi
 
 # ---- Daqui em diante, com a impressora de mentira
@@ -123,6 +144,9 @@ saiu TESTE 12 "   botão Imprimir um teste"; sleep 2
 contem "   o papel" "Se este papel saiu inteiro" "$(c "texto?mesa=TESTE" | tr -s ' /' ' ' | cut -c1-140)"; contem "   a tela" "Teste impresso" "$(ver_tela textoStatus)"
 c "modo?impressora=fora" >/dev/null; sleep 1; tocar "$PKG:id/botaoTeste"; sleep 9
 contem "   com a impressora desligada, a tela diz" "O teste não saiu" "$(ver_tela textoStatus)"
+contem "   o painel fica sabendo do teste que saiu" 'Teste: saiu na impressora "Teste"' "$(c eventos | grep -m1 '^imprimiu: Teste')"
+contem "   e do que não saiu, com o motivo" "Não consegui conectar à impressora" "$(c eventos | grep -m1 '^falhou: Teste em')"
+contem "   o painel sabe qual é a impressora" 'impressora "Teste"' "$(c eventos | grep '^app_iniciou' | tail -1)"
 adb shell input keyevent KEYCODE_HOME
 
 adb logcat -b events -c; c "modo?impressora=fora" >/dev/null
@@ -204,6 +228,24 @@ adb shell am stopservice -n "$SVC" >/dev/null 2>&1; sleep 15; c "modo?impressora
 saiu 17 30 "16. desligaram e ligaram a impressão com um pedido saindo"; sleep 25
 confere "    sai uma vez só" "1" "$(c "papeis?mesa=17")"
 
+# Como foi na Angela em 29/12: a impressora escolhida não respondia, e desligar, ligar ou trocar
+# deixava a próxima tentativa esperando a velha terminar (até 1 minuto e meio).
+c "modo?impressora=muda" >/dev/null; c "novo?mesa=18" >/dev/null; sleep 8
+contem "17. a impressora não responde: mostra o andamento" "Procurando a impressora" "$(aviso 1001)"
+c "modo?impressora=ligada" >/dev/null
+adb shell am stopservice -n "$SVC" >/dev/null 2>&1; sleep 1; adb shell am start-foreground-service -n "$SVC" >/dev/null 2>&1
+saiu 18 15 "    desligaram e ligaram"
+c "modo?impressora=muda" >/dev/null; c "novo?mesa=19" >/dev/null; sleep 8; c "modo?impressora=ligada" >/dev/null
+adb shell am start-foreground-service -n "$SVC" >/dev/null 2>&1
+saiu 19 15 "    trocaram a impressora com o app ligado"
+c "modo?impressora=muda" >/dev/null; abrir; sleep 3; ANTES=$(c "papeis?mesa=TESTE")
+for _ in 1 2 3; do tocar "$PKG:id/botaoTeste"; sleep 1; done
+contem "    apertaram o teste 3 vezes: a tela" "Procurando a impressora" "$(ver_tela textoStatus)"
+c "modo?impressora=ligada" >/dev/null; adb shell am start-foreground-service -n "$SVC" >/dev/null 2>&1; sleep 4
+tocar "$PKG:id/botaoTeste"; sleep 8
+confere "    na impressora certa sai um só" "$((ANTES + 1))" "$(c "papeis?mesa=TESTE")"
+adb shell input keyevent KEYCODE_HOME
+
 if [ "${LONGO:-nao}" = sim ]; then
   c "modo?impressora=fora" >/dev/null; c "novo?mesa=15" >/dev/null; sleep 600
   c "modo?impressora=ligada" >/dev/null
@@ -211,7 +253,31 @@ if [ "${LONGO:-nao}" = sim ]; then
   contem "    o papel diz a hora do pedido" "PEDIDO FEITO AS" "$(c "texto?mesa=15" | cut -c1-90)"
 fi
 
-sleep 5; REPETIDOS=$(c ordem | tr ' ' '\n' | sort | uniq -d | paste -sd' ')
+# ---- A tela inteira, do jeito que se instala num cliente
+if [ "$TEM_BT" -gt 0 ]; then
+  adb uninstall "$PKG" >/dev/null 2>&1; adb install -g "$APK" >/dev/null 2>&1; adb shell dumpsys deviceidle whitelist "+$PKG" >/dev/null
+  c "modo?impressora=ligada" >/dev/null; abrir; sleep 4
+  confere "18. app novo: já vem escolhida a impressora, e não o fone" "MPT-III" "$(na_lista)"; foto 1-aberto
+  escolher "JBL Tune 510BT (fone ou som)"
+  contem "    escolheram o fone: a tela avisa" "é fone ou som, não impressora" "$(ver_tela textoPendencia)"; foto 2-fone
+  escolher "Impressora velha"
+  tocar "$PKG:id/campoSlug"; adb shell input text teste; fechar_teclado
+  tocar "$PKG:id/campoChave"; adb shell input text teste; fechar_teclado
+  tocar "$PKG:id/botaoLigar"; sleep 5; tocar "$PKG:id/botaoTeste" || ruim "    não achei o botão de teste"; sleep 3
+  contem "    ligaram na impressora errada e pediram um teste" "Procurando a impressora" "$(ver_tela textoStatus)"; foto 3-procurando
+  ANTES=$(c "papeis?mesa=TESTE")
+  escolher "MPT-III"; sleep 2; subir; tocar "$PKG:id/botaoTeste"; sleep 9
+  confere "    trocaram na lista, com o app ligado: o teste sai" "$((ANTES + 1))" "$(c "papeis?mesa=TESTE")"
+  contem "    a tela" "Teste impresso" "$(ver_tela textoStatus)"; foto 4-impresso
+  c "novo?mesa=20" >/dev/null; saiu 20 15 "    e o pedido também"
+  c "modo?impressora=fora" >/dev/null; sleep 1; tocar "$PKG:id/botaoTeste"; sleep 9
+  contem "    com ela desligada, a tela explica" "O teste não saiu em" "$(ver_tela textoStatus)"; foto 5-nao-saiu
+  tocar "$PKG:id/botaoParear"; sleep 3; contem "    o botão Parear abre o Bluetooth do celular" "ettings" "$(na_frente)"; foto 6-parear
+  contem "    o painel sabe da troca" "trocaram a impressora" "$(c eventos | grep '^app_iniciou' | tail -1)"
+  adb shell input keyevent KEYCODE_HOME
+fi
+
+sleep 5; REPETIDOS=$(c ordem | tr ' ' '\n' | grep -v '^TESTE$' | sort | uniq -d | paste -sd' ')
 confere "Nenhum pedido saiu duas vezes" "" "$REPETIDOS"
 confere "O app não travou nenhuma vez" "0" "$(travou)"
 [ "$(travou)" -gt 0 ] && diz "   POR QUE TRAVOU: $(porque_travou | paste -sd'~')"

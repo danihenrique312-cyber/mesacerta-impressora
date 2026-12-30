@@ -76,6 +76,19 @@
             android:layout_height="wrap_content"
             android:background="#FFFFFF"
             android:padding="12dp"
+            android:layout_marginBottom="8dp" />
+
+        <Button
+            android:id="@+id/botaoParear"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#E1D7BD"
+            app:backgroundTint="#E1D7BD"
+            android:text="A impressora não está na lista? Parear"
+            android:textAllCaps="false"
+            android:textColor="#1F3B2C"
+            android:textSize="14sp"
+            android:padding="12dp"
             android:layout_marginBottom="20dp" />
 
         <TextView

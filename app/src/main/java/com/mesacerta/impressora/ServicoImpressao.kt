@@ -86,6 +86,8 @@ class ServicoImpressao : Service() {
         // Impressora que está com um pedido agora, e desde quando (0 = parada).
         @Volatile private var emUso: ImpressoraBluetooth? = null
         @Volatile private var imprimindoDesde = 0L
+        // Impressora com um papel de teste tentando sair: apertar de novo não põe outro atrás dele.
+        @Volatile private var testando: ImpressoraBluetooth? = null
     }
 
     /** Evento que ainda não foi confirmado pelo servidor. */
@@ -101,6 +103,7 @@ class ServicoImpressao : Service() {
     private var wakeLock: PowerManager.WakeLock? = null
     private var wifiLock: WifiManager.WifiLock? = null
     @Volatile private var impressora: ImpressoraBluetooth? = null
+    @Volatile private var nomeImpressora = "impressora"
 
     // O que a equipe já foi avisada sobre a impressora (só a thread de consulta mexe aqui).
     private var problemaAvisado: ProblemaImpressora? = null
@@ -144,10 +147,7 @@ class ServicoImpressao : Service() {
                 ACAO_PAPEL_DE_TESTE -> { imprimirTeste(); return START_STICKY }
             }
         }
-        if (!jaRodava) {
-            VigiaServico.tirarAvisoImpressora(this) // aviso de antes de reiniciar
-            controle.testarJa(doZero = true)
-        }
+        if (!jaRodava) VigiaServico.tirarAvisoImpressora(this) // aviso de antes de reiniciar
         segurarAparelhoAcordado()
         // Sem intent: foi o próprio Android que recriou o serviço depois de matar.
         iniciarEscuta(intent?.getStringExtra(EXTRA_MOTIVO) ?: "religado pelo Android")
@@ -167,7 +167,16 @@ class ServicoImpressao : Service() {
             return
         }
 
-        impressora = ImpressoraBluetooth(applicationContext, macImpressora)
+        // A de antes para de tentar já (trocaram a impressora ou ligaram de novo): o Bluetooth faz uma
+        // conexão por vez, e a nova ficava esperando a tentativa velha terminar.
+        impressora?.desistir()
+        val nome = prefs.getString(Config.PREF_IMPRESSORA_NOME, null)?.ifBlank { null } ?: macImpressora
+        nomeImpressora = nome
+        impressora = ImpressoraBluetooth(applicationContext, macImpressora) { jeito, total ->
+            atualizarStatus("Procurando a impressora \"$nome\"... ($jeito de $total)")
+        }
+        controle.testarJa(doZero = true) // o que falhou na outra não faz esta esperar
+        atualizarStatus("Ligado na impressora \"$nome\", aguardando pedidos")
 
         val chave = prefs.getString(Config.PREF_CHAVE_EQUIPE, "") ?: ""
         if (chave.isBlank()) {
@@ -185,7 +194,7 @@ class ServicoImpressao : Service() {
         controle.lembrarImpressos(prefs.getStringSet(Config.PREF_SEM_CONFIRMAR, null) ?: emptySet())
 
         threadFila?.interrupt()
-        val detalhe = descreverInicio(motivo)
+        val detalhe = descreverInicio(motivo, macImpressora)
         Log.i(TAG, detalhe)
         val consulta = Thread {
             registrarEvento("app_iniciou", null, detalhe)
@@ -230,7 +239,7 @@ class ServicoImpressao : Service() {
             (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && foregroundServiceType == 0)
 
     /** Texto do evento "app_iniciou": ajuda a achar de longe por que o app de um cliente cai. */
-    private fun descreverInicio(motivo: String): String {
+    private fun descreverInicio(motivo: String, macImpressora: String): String {
         val versao = try {
             packageManager.getPackageInfo(packageName, 0).versionName
         } catch (e: Exception) { "?" }
@@ -241,7 +250,19 @@ class ServicoImpressao : Service() {
         } + if (bluetoothDesligado()) ", Bluetooth DESLIGADO" else ""
         val queda = ultimaQueda()?.let { ". Antes: $it" } ?: ""
         return "Serviço iniciado: $motivo. Versão $versao, Android ${Build.VERSION.RELEASE}, " +
-            "${Build.MANUFACTURER} ${Build.MODEL}, $bateria$queda"
+            "${Build.MANUFACTURER} ${Build.MODEL}, $bateria, ${descreverImpressora(macImpressora)}$queda"
+    }
+
+    /** A impressora escolhida no app: o nome, o que ela diz que é e se está pareada neste celular. */
+    @android.annotation.SuppressLint("MissingPermission")
+    private fun descreverImpressora(mac: String): String {
+        val situacao = try {
+            val aparelho = BluetoothAdapter.getDefaultAdapter()?.getRemoteDevice(mac)
+            val tipo = TipoAparelho.daClasse(aparelho?.bluetoothClass?.majorDeviceClass)
+            val pareada = if (aparelho?.bondState == android.bluetooth.BluetoothDevice.BOND_BONDED) "pareada" else "NÃO pareada"
+            "${tipo.name.lowercase(java.util.Locale.ROOT)}, $pareada"
+        } catch (e: Exception) { "sem permissão de Bluetooth" }
+        return "impressora \"${nomeImpressora.take(30)}\" ($situacao)"
     }
 
     /** Por que o app fechou da última vez, segundo o Android (11 ou mais novo). */
@@ -280,7 +301,7 @@ class ServicoImpressao : Service() {
                 }
                 falhasSeguidas = 0
                 registrarContato()
-                if (!ultimoOk) atualizarStatus("Conectado, aguardando pedidos")
+                if (!ultimoOk) atualizarStatus("Conectado, aguardando pedidos. Impressora: \"$nomeImpressora\"")
                 ultimoOk = true
                 fila?.let { controle.escolher(it.pedidos).forEach(::agendarImpressao) }
                 fila?.solicitacoes?.forEach { sol ->
@@ -406,6 +427,8 @@ class ServicoImpressao : Service() {
                     Log.e(TAG, "Erro ao imprimir: ${resultado.mensagem}")
                     falhouImpressao(idPedido, rotulo, resultado.mensagem, daImpressora = true)
                 }
+                // Desligaram ou trocaram a impressora: não conta como falha, e a próxima volta tenta de novo.
+                is ResultadoImpressao.Desistiu -> Log.i(TAG, "Pedido $idPedido volta para a fila")
                 null -> falhouImpressao(idPedido, rotulo, "impressora não configurada", daImpressora = true)
             }
         } catch (e: Exception) {
@@ -418,27 +441,43 @@ class ServicoImpressao : Service() {
     }
 
     /** Manda para a impressora, marcando desde quando (a consulta confere se não parou no meio). */
-    private fun imprimir(dados: ByteArray): ResultadoImpressao? {
-        val destino = impressora ?: return null
+    private fun imprimir(dados: ByteArray, em: ImpressoraBluetooth? = impressora): ResultadoImpressao? {
+        val destino = em ?: return null
         emUso = destino
         imprimindoDesde = SystemClock.elapsedRealtime()
         return destino.imprimir(dados)
     }
 
-    /** Papel de teste. Passa pela mesma fila dos pedidos, porque a impressora só aceita um de cada vez. */
+    /**
+     * Papel de teste. Passa pela mesma fila dos pedidos, porque a impressora só aceita um de cada vez.
+     * O resultado vai também para o painel: é o que mostra, de longe, por que uma instalação não anda.
+     */
     private fun imprimirTeste() {
-        atualizarStatus("Imprimindo o teste...")
+        val daVez = impressora
+        // Já tem um teste tentando sair nesta impressora, e o andamento está na tela.
+        if (daVez != null && testando === daVez) return
+        testando = daVez
+        val nome = nomeImpressora
+        atualizarStatus("Procurando a impressora \"$nome\"...")
         filaImpressao.execute {
             try {
                 val slug = getSharedPreferences(Config.PREF_NOME, Context.MODE_PRIVATE)
                     .getString(Config.PREF_RESTAURANTE_SLUG, "") ?: ""
-                when (val resultado = imprimir(ComandaBuilder.montarTeste(slug))) {
+                when (val resultado = imprimir(ComandaBuilder.montarTeste(slug), daVez)) {
                     is ResultadoImpressao.Sucesso -> {
                         controle.impressoraVoltou()
                         atualizarStatus("Teste impresso ✓")
+                        registrarEvento("imprimiu", null, "Teste: saiu na impressora \"$nome\"")
                     }
-                    is ResultadoImpressao.Erro ->
-                        atualizarStatus("O teste não saiu: ${resultado.mensagem.substringBefore(" Clássico:")}")
+                    is ResultadoImpressao.Erro -> {
+                        val oQueHouve = resultado.mensagem.substringBefore(" Clássico:")
+                        val dica = if (oQueHouve == resultado.mensagem) "" else
+                            " Se outro celular usa essa impressora, desligue o app nele. Se não resolver, tire ela da " +
+                                "lista de Bluetooth do celular e pareie de novo."
+                        atualizarStatus("O teste não saiu em \"$nome\". $oQueHouve$dica")
+                        registrarEvento("falhou", null, "Teste em \"${nome.take(30)}\": não saiu (${resultado.mensagem})")
+                    }
+                    is ResultadoImpressao.Desistiu -> Log.i(TAG, "Teste cancelado")
                     null -> atualizarStatus("Escolha a impressora e ligue a impressão de novo")
                 }
             } catch (e: Exception) {
@@ -446,6 +485,7 @@ class ServicoImpressao : Service() {
                 atualizarStatus("O teste não saiu: ${e.message}")
             } finally {
                 imprimindoDesde = 0L
+                if (testando === daVez) testando = null
             }
         }
     }
@@ -549,6 +589,8 @@ class ServicoImpressao : Service() {
                         api.marcarSolicitacaoStatus(solicitacaoId, "erro")
                         atualizarStatus("Erro: ${resultado.mensagem}")
                     }
+                    // Continua pendente no painel: sai na próxima volta, já na impressora certa.
+                    is ResultadoImpressao.Desistiu -> solicitacoesVistas.remove("s:$solicitacaoId")
                     null -> {
                         api.marcarSolicitacaoStatus(solicitacaoId, "erro")
                         atualizarStatus("Impressora não configurada")
@@ -669,6 +711,7 @@ class ServicoImpressao : Service() {
         rodando = false
         atual = null
         threadFila?.interrupt()
+        impressora?.desistir()
         try { wakeLock?.release() } catch (e: Exception) { /* ignora */ }
         try { wifiLock?.release() } catch (e: Exception) { /* ignora */ }
         // Não foi a equipe que desligou: o vigia religa daqui a pouco.

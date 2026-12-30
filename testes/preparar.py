@@ -2,7 +2,8 @@
 """Deixa o código pronto para montar o app de teste (só na máquina do GitHub, nunca no app de verdade).
 
   preparar.py servidor     o app passa a falar com o servidor_falso.py
-  preparar.py impressora   e com a impressora de mentira (ImpressoraDeTeste.kt)
+  preparar.py impressora   e com a impressora de mentira (ImpressoraDeTeste.kt), numa lista de
+                           aparelhos pareados também de mentira (AparelhosDeTeste.kt)
 """
 import pathlib
 import shutil
@@ -24,5 +25,9 @@ if sys.argv[1] == "servidor":
     troca(app / "AndroidManifest.xml", 'usesCleartextTraffic="false"', 'usesCleartextTraffic="true"')
 elif sys.argv[1] == "impressora":
     shutil.copy(aqui / "ImpressoraDeTeste.kt", kt / "ImpressoraBluetooth.kt")
+    shutil.copy(aqui / "AparelhosDeTeste.kt", kt / "AparelhosDeTeste.kt")
+    troca(kt / "MainActivity.kt", """adapter.bondedDevices.map {
+                Aparelho(it.name ?: it.address, it.address, TipoAparelho.daClasse(it.bluetoothClass?.majorDeviceClass))
+            })""", "APARELHOS_DE_TESTE)")
 else:
     sys.exit("use: servidor ou impressora")

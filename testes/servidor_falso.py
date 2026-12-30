@@ -7,7 +7,7 @@ Porta 9100: a "impressora". Cada conexão é um papel; só conta se chegou até 
   /c/novo?mesa=5&minutos=20      faz um pedido (há 20 minutos)
   /c/cancelar?mesa=5             cancela no painel
   /c/reimprimir?mesa=5           "Imprimir pedido" no painel
-  /c/modo?impressora=ligada|fora|presa&servidor=ok|fora&confirmar=1|0
+  /c/modo?impressora=ligada|fora|presa|muda&servidor=ok|fora&confirmar=1|0   (muda: não responde)
   /c/papeis?mesa=5               quantos papéis saíram para essa mesa
   /c/pedido?mesa=5               "impresso" ou "pendente", como o painel vê
   /c/ordem                       mesas na ordem em que saíram
@@ -183,7 +183,7 @@ def impressora():
     """Abre e fecha a porta conforme o modo: fechada é impressora desligada."""
     porta = None
     while True:
-        ligada = modo["impressora"] != "fora"
+        ligada = modo["impressora"] not in ("fora", "muda")
         if ligada and porta is None:
             porta = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             porta.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)

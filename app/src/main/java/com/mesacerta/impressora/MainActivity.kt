@@ -14,6 +14,7 @@ import android.os.Looper
 import android.provider.Settings
 import android.net.Uri
 import android.view.View
+import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.CheckBox
@@ -28,7 +29,7 @@ import androidx.core.content.ContextCompat
 
 /**
  * Tela principal do app:
- * - Escolhe a impressora Bluetooth (das já pareadas)
+ * - Escolhe a impressora Bluetooth (das já pareadas, com as que são impressora primeiro)
  * - Digita o "slug" do restaurante (ex: boteco-do-ze)
  * - Liga/desliga o serviço de impressão automática
  * - Mostra o que falta para imprimir (Bluetooth, permissão, impressora pareada, avisos)
@@ -48,7 +49,15 @@ class MainActivity : AppCompatActivity() {
     private lateinit var textoPendencia: TextView
     private lateinit var botaoPendencia: Button
 
-    private var dispositivosPareados = listOf<Pair<String, String>>() // nome to mac
+    private companion object {
+        const val ESCOLHA = "Escolha a impressora"
+    }
+
+    private var aparelhos = listOf<Aparelho>()
+    // Os que já estavam pareados quando a lista foi lida (null = ainda não leu): mostra qual é novo.
+    private var pareadosAntes: Set<String>? = null
+    // A linha da lista que o app escolheu. Se vier outra, foi a pessoa que trocou.
+    private var linhaDoApp = 0
     private val handler = Handler(Looper.getMainLooper())
 
     private val permissoesLauncher = registerForActivityResult(
@@ -107,6 +116,21 @@ class MainActivity : AppCompatActivity() {
         botaoLigar.setOnClickListener { alternarServico() }
 
         botaoTeste.setOnClickListener { VigiaServico.imprimirTeste(this) }
+
+        findViewById<Button>(R.id.botaoParear).setOnClickListener {
+            abrir(Settings.ACTION_BLUETOOTH_SETTINGS)
+            avisar("Ligue a impressora e toque no nome dela. Se pedir senha, é 0000 ou 1234.")
+        }
+
+        spinnerImpressora.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(lista: AdapterView<*>?, linha: View?, posicao: Int, id: Long) {
+                if (posicao == linhaDoApp) return
+                linhaDoApp = posicao
+                trocarImpressora()
+                mostrarPendencia(BluetoothAdapter.getDefaultAdapter())
+            }
+            override fun onNothingSelected(lista: AdapterView<*>?) = Unit
+        }
 
         botaoBateria.setOnClickListener { abrirConfigBateria() }
 
@@ -173,20 +197,51 @@ class MainActivity : AppCompatActivity() {
             pedirParaLigarBluetooth()
         }
         if (podeLer && adapter!!.isEnabled) {
-            val escolhida = dispositivosPareados.getOrNull(spinnerImpressora.selectedItemPosition)?.second
-                ?: getSharedPreferences(Config.PREF_NOME, Context.MODE_PRIVATE).getString(Config.PREF_IMPRESSORA_MAC, "")
-            val pareados = adapter.bondedDevices.map { (it.name ?: it.address) to it.address }
-            if (pareados != dispositivosPareados) {
-                dispositivosPareados = pareados
-                val lista = ArrayAdapter(this, android.R.layout.simple_spinner_item, pareados.map { it.first })
+            val pareados = ListaImpressoras.ordenar(adapter.bondedDevices.map {
+                Aparelho(it.name ?: it.address, it.address, TipoAparelho.daClasse(it.bluetoothClass?.majorDeviceClass))
+            })
+            if (pareados != aparelhos || pareadosAntes == null) {
+                val atual = escolhida()?.mac ?: getSharedPreferences(Config.PREF_NOME, Context.MODE_PRIVATE)
+                    .getString(Config.PREF_IMPRESSORA_MAC, "")
+                // Acabaram de parear uma: já deixa escolhida. Com a impressão ligada, não troca sozinho.
+                val antes = if (ServicoImpressao.rodando) null else pareadosAntes
+                val aEscolher = ListaImpressoras.escolher(pareados, atual, antes)
+                aparelhos = pareados
+                pareadosAntes = pareados.map { it.mac }.toSet()
+                val linhas = listOf(ESCOLHA) + ListaImpressoras.rotulos(pareados)
+                val lista = ArrayAdapter(this, android.R.layout.simple_spinner_item, linhas)
                 lista.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
                 spinnerImpressora.adapter = lista
-                val posicao = pareados.indexOfFirst { it.second == escolhida }
-                if (posicao >= 0) spinnerImpressora.setSelection(posicao)
+                linhaDoApp = if (aEscolher == null) 0 else pareados.indexOf(aEscolher) + 1
+                spinnerImpressora.setSelection(linhaDoApp)
             }
         }
         mostrarPendencia(adapter)
     }
+
+    /** A escolhida na lista, ou null. A primeira linha é "Escolha a impressora". */
+    private fun escolhida(): Aparelho? = aparelhos.getOrNull(spinnerImpressora.selectedItemPosition - 1)
+
+    /**
+     * Trocaram a impressora na lista com a impressão ligada: vale na hora. Antes o app seguia na
+     * antiga até desligar e ligar, e parecia que a nova também não funcionava.
+     */
+    private fun trocarImpressora() {
+        val nova = escolhida() ?: return
+        val prefs = getSharedPreferences(Config.PREF_NOME, Context.MODE_PRIVATE)
+        if (!ServicoImpressao.rodando || nova.mac == prefs.getString(Config.PREF_IMPRESSORA_MAC, "")) return
+        guardarImpressora(nova)
+        VigiaServico.ligar(this, "trocaram a impressora")
+        avisar("Impressora trocada: ${nova.nome}")
+    }
+
+    private fun guardarImpressora(aparelho: Aparelho) =
+        getSharedPreferences(Config.PREF_NOME, Context.MODE_PRIVATE).edit()
+            .putString(Config.PREF_IMPRESSORA_MAC, aparelho.mac)
+            .putString(Config.PREF_IMPRESSORA_NOME, aparelho.nome)
+            .apply()
+
+    private fun avisar(texto: String) = Toast.makeText(this, texto, Toast.LENGTH_LONG).show()
 
     /** Mostra no alto da tela o que falta para imprimir, com o botão que resolve. */
     private fun mostrarPendencia(adapter: BluetoothAdapter?) {
@@ -199,10 +254,15 @@ class MainActivity : AppCompatActivity() {
             !adapter.isEnabled -> Triple("O Bluetooth está desligado. Sem ele os pedidos não saem na impressora.", "Ligar o Bluetooth") {
                 pedirParaLigarBluetooth()
             }
-            dispositivosPareados.isEmpty() -> Triple(
-                "Nenhuma impressora pareada. Ligue a impressora e pareie nas configurações de Bluetooth do celular.",
+            aparelhos.none { it.tipo.podeSerImpressora } -> Triple(
+                "Nenhuma impressora pareada neste celular. Ligue a impressora e pareie nas configurações de " +
+                    "Bluetooth. Se pedir senha, é 0000 ou 1234.",
                 "Abrir o Bluetooth"
             ) { abrir(Settings.ACTION_BLUETOOTH_SETTINGS) }
+            escolhida()?.tipo?.podeSerImpressora == false -> Triple(
+                "\"${escolhida()?.nome}\" é ${escolhida()?.tipo?.nota}, não impressora. Escolha a impressora na lista abaixo.",
+                null
+            ) {}
             !NotificationManagerCompat.from(this).areNotificationsEnabled() -> Triple(
                 "As notificações do app estão desligadas. Sem elas, o celular não avisa quando um pedido não sai na impressora.",
                 "Ligar as notificações"
@@ -260,14 +320,11 @@ class MainActivity : AppCompatActivity() {
             Toast.makeText(this, "Digite o nome do restaurante (slug)", Toast.LENGTH_SHORT).show()
             return
         }
-        if (dispositivosPareados.isEmpty()) {
-            Toast.makeText(this, "Nenhuma impressora selecionada", Toast.LENGTH_SHORT).show()
+        val impressora = escolhida()
+        if (impressora == null) {
+            avisar(if (aparelhos.isEmpty()) "Pareie a impressora no Bluetooth do celular primeiro" else "$ESCOLHA na lista")
             return
         }
-
-        val pos = spinnerImpressora.selectedItemPosition
-        if (pos < 0 || pos >= dispositivosPareados.size) return
-        val (nome, mac) = dispositivosPareados[pos]
 
         // Salva a configuração
         val prefs = getSharedPreferences(Config.PREF_NOME, Context.MODE_PRIVATE)
@@ -277,8 +334,8 @@ class MainActivity : AppCompatActivity() {
                 remove(Config.PREF_ULTIMO_CONTATO_MS)
                 remove(Config.PREF_SEM_CONFIRMAR)
             }
-            putString(Config.PREF_IMPRESSORA_MAC, mac)
-            putString(Config.PREF_IMPRESSORA_NOME, nome)
+            putString(Config.PREF_IMPRESSORA_MAC, impressora.mac)
+            putString(Config.PREF_IMPRESSORA_NOME, impressora.nome)
             putString(Config.PREF_RESTAURANTE_SLUG, slug)
             putString(Config.PREF_CHAVE_EQUIPE, chave)
             putBoolean(Config.PREF_SERVICO_ATIVO, true)

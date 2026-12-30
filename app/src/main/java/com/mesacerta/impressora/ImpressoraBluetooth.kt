@@ -17,18 +17,43 @@ import java.util.UUID
  */
 class ImpressoraBluetooth(
     private val contexto: android.content.Context,
-    private val enderecoMac: String
+    private val enderecoMac: String,
+    /** Começou mais um jeito de conectar (qual, de quantos): é o que a tela mostra enquanto espera. */
+    private val aoTentar: (Int, Int) -> Unit = { _, _ -> }
 ) {
 
     companion object {
         private const val TAG = "MesaCertaImpressora"
         // UUID padrão do perfil serial (SPP) — usado por quase todas as térmicas
         private val SPP_UUID: UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
+        // Os 5 do Bluetooth clássico (ver conectar) e o BLE.
+        private const val JEITOS = 6
     }
 
     // Outra thread pode fechar os dois (ver interromper).
     @Volatile private var socket: BluetoothSocket? = null
     @Volatile private var saida: OutputStream? = null
+    // Ainda está conectando? Enquanto nada foi para o papel, dá para desistir sem cortar uma comanda.
+    @Volatile private var conectando = false
+    @Volatile private var desistiu = false
+    private val trava = Any()
+
+    /**
+     * Desligaram a impressão ou escolheram outra impressora: esta para de tentar conectar e não tenta
+     * mais. Sem isso, a próxima esperava até 1 minuto e meio pela tentativa velha. Se o papel já
+     * começou a sair, deixa terminar.
+     */
+    fun desistir() {
+        synchronized(trava) {
+            desistiu = true
+            if (!conectando) return
+        }
+        fechar()
+    }
+
+    private fun conferirSeDesistiu() {
+        if (desistiu) throw java.io.IOException("parou de tentar")
+    }
 
     @SuppressLint("MissingPermission")
     fun imprimir(dados: ByteArray): ResultadoImpressao = imprimirVarias(listOf(dados))
@@ -53,12 +78,15 @@ class ImpressoraBluetooth(
         }
 
         return try {
+            conectando = true
             try {
                 conectar(adapter, dispositivo)
             } catch (erroClassico: Exception) {
+                conferirSeDesistiu()
                 Log.w(TAG, "Bluetooth clássico falhou, tentando BLE", erroClassico)
+                aoTentar(JEITOS, JEITOS)
                 try {
-                    saida = BleSaida.abrir(contexto, dispositivo)
+                    saida = BleSaida.abrir(contexto, dispositivo) { desistiu }
                     Log.i(TAG, "Conectou usando BLE")
                 } catch (erroBle: Exception) {
                     throw Exception(
@@ -66,6 +94,10 @@ class ImpressoraBluetooth(
                             "Clássico: ${erroClassico.message} || BLE: ${erroBle.message}"
                     )
                 }
+            }
+            synchronized(trava) {
+                conferirSeDesistiu()
+                conectando = false
             }
             val fluxo = saida ?: throw Exception("Conectou, mas não abriu o canal de envio")
             for ((indice, dados) in listaDados.withIndex()) {
@@ -83,9 +115,15 @@ class ImpressoraBluetooth(
             Thread.sleep(1500L + total / 4L)
             ResultadoImpressao.Sucesso
         } catch (e: Exception) {
-            Log.e(TAG, "Falha ao imprimir", e)
-            ResultadoImpressao.Erro(e.message ?: "Erro desconhecido ao imprimir")
+            if (conectando && desistiu) {
+                Log.i(TAG, "Parou de tentar: desligaram a impressão ou trocaram a impressora")
+                ResultadoImpressao.Desistiu
+            } else {
+                Log.e(TAG, "Falha ao imprimir", e)
+                ResultadoImpressao.Erro(e.message ?: "Erro desconhecido ao imprimir")
+            }
         } finally {
+            conectando = false
             fechar()
         }
     }
@@ -122,7 +160,8 @@ class ImpressoraBluetooth(
             Log.w(TAG, "Não consegui cancelar a busca Bluetooth (seguindo mesmo assim)", e)
         }
 
-        val erros = mutableListOf<String>()
+        // Cada motivo, com os jeitos que deram nele: costuma ser o mesmo em todos, e assim cabe no painel.
+        val erros = linkedMapOf<String, MutableList<String>>()
 
         val tentativas: List<Pair<String, () -> BluetoothSocket>> = listOf(
             "conexão segura padrão" to {
@@ -142,10 +181,14 @@ class ImpressoraBluetooth(
             }
         )
 
-        for ((nomeTentativa, criarSocket) in tentativas) {
+        for ((indice, tentativa) in tentativas.withIndex()) {
+            val (nomeTentativa, criarSocket) = tentativa
+            conferirSeDesistiu()
+            aoTentar(indice + 1, JEITOS)
             try {
                 val novoSocket = criarSocket()
                 socket = novoSocket
+                conferirSeDesistiu() // desistiu antes de haver o que fechar
                 novoSocket.connect()
                 // Deu certo — usa esse socket e para de tentar
                 saida = novoSocket.outputStream
@@ -155,7 +198,7 @@ class ImpressoraBluetooth(
                 fechar() // o Android pede para fechar a conexão que não deu certo
                 val motivo = e.message ?: e.javaClass.simpleName
                 Log.w(TAG, "Tentativa \"$nomeTentativa\" falhou: $motivo", e)
-                erros.add("$nomeTentativa: $motivo")
+                erros.getOrPut(motivo) { mutableListOf() }.add(nomeTentativa)
                 // Pequena pausa entre tentativas — dá tempo do rádio Bluetooth "descansar"
                 try {
                     Thread.sleep(400)
@@ -166,9 +209,9 @@ class ImpressoraBluetooth(
         // Todas as tentativas falharam — a mensagem final mostra TODAS as causas,
         // pra dar pra diagnosticar de longe.
         throw Exception(
-            "Não consegui conectar à impressora depois de ${tentativas.size} tentativas. " +
-                "Confira se ela está ligada, pareada e com bateria. Detalhes: " +
-                erros.joinToString(" | ")
+            erros.entries.joinToString(" | ") { (motivo, jeitos) ->
+                if (jeitos.size == tentativas.size) "$motivo (${jeitos.size}x)" else "${jeitos.joinToString(", ")}: $motivo"
+            }
         )
     }
 
@@ -201,5 +244,7 @@ class ImpressoraBluetooth(
 
 sealed class ResultadoImpressao {
     object Sucesso : ResultadoImpressao()
+    /** Mandaram parar antes de conectar. Nada saiu, e não é defeito da impressora. */
+    object Desistiu : ResultadoImpressao()
     data class Erro(val mensagem: String) : ResultadoImpressao()
 }
