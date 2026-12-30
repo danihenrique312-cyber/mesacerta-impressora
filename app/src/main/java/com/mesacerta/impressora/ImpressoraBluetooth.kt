@@ -18,7 +18,7 @@ import java.util.UUID
 class ImpressoraBluetooth(
     private val contexto: android.content.Context,
     private val enderecoMac: String,
-    /** Começou mais um jeito de conectar (qual, de quantos): é o que a tela mostra enquanto espera. */
+    /** Começou mais um jeito de conectar (qual, de quantos), ou conectou (0): é o que a tela mostra. */
     private val aoTentar: (Int, Int) -> Unit = { _, _ -> }
 ) {
 
@@ -99,6 +99,7 @@ class ImpressoraBluetooth(
                 conferirSeDesistiu()
                 conectando = false
             }
+            aoTentar(0, JEITOS)
             val fluxo = saida ?: throw Exception("Conectou, mas não abriu o canal de envio")
             for ((indice, dados) in listaDados.withIndex()) {
                 enviarEmPedacos(fluxo, dados)

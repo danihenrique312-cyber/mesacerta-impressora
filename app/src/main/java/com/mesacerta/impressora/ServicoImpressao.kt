@@ -173,7 +173,9 @@ class ServicoImpressao : Service() {
         val nome = prefs.getString(Config.PREF_IMPRESSORA_NOME, null)?.ifBlank { null } ?: macImpressora
         nomeImpressora = nome
         impressora = ImpressoraBluetooth(applicationContext, macImpressora) { jeito, total ->
-            atualizarStatus("Procurando a impressora \"$nome\"... ($jeito de $total)")
+            atualizarStatus(
+                if (jeito == 0) "Imprimindo em \"$nome\"..." else "Procurando a impressora \"$nome\"... ($jeito de $total)"
+            )
         }
         controle.testarJa(doZero = true) // o que falhou na outra não faz esta esperar
         atualizarStatus("Ligado na impressora \"$nome\", aguardando pedidos")

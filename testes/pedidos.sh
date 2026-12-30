@@ -191,7 +191,7 @@ confere "9. mandaram reimprimir com a impressora desligada: continua pendente" "
 c "modo?impressora=ligada" >/dev/null
 saiu 8 140 "   e sai quando ela volta"
 
-c "modo?impressora=fora" >/dev/null; c "novo?mesa=9" >/dev/null; sleep 25
+c "modo?impressora=fora" >/dev/null; c "novo?mesa=9" >/dev/null; sleep 35 # entre a 2ª e a 3ª tentativa automática
 c "modo?impressora=ligada" >/dev/null; c "reimprimir?mesa=9" >/dev/null
 saiu 9 15 "10. reimpressão pelo painel"; sleep 30
 
@@ -256,6 +256,8 @@ fi
 # ---- A tela inteira, do jeito que se instala num cliente
 if [ "$TEM_BT" -gt 0 ]; then
   adb uninstall "$PKG" >/dev/null 2>&1; adb install -g "$APK" >/dev/null 2>&1; adb shell dumpsys deviceidle whitelist "+$PKG" >/dev/null
+  # Tela do tamanho da de um celular simples (é onde a situação ficava escondida).
+  adb shell wm size 720x1520; adb shell wm density 320; sleep 2; LARG=720; ALT=1520
   c "modo?impressora=ligada" >/dev/null; abrir; sleep 4
   confere "18. app novo: já vem escolhida a impressora, e não o fone" "MPT-III" "$(na_lista)"; foto 1-aberto
   escolher "JBL Tune 510BT (fone ou som)"
@@ -272,9 +274,9 @@ if [ "$TEM_BT" -gt 0 ]; then
   c "novo?mesa=20" >/dev/null; saiu 20 15 "    e o pedido também"
   c "modo?impressora=fora" >/dev/null; sleep 1; tocar "$PKG:id/botaoTeste"; sleep 9
   contem "    com ela desligada, a tela explica" "O teste não saiu em" "$(ver_tela textoStatus)"; foto 5-nao-saiu
-  tocar "$PKG:id/botaoParear"; sleep 3; contem "    o botão Parear abre o Bluetooth do celular" "ettings" "$(na_frente)"; foto 6-parear
+  subir; subir; tocar "$PKG:id/botaoParear"; sleep 3; contem "    o botão Parear abre o Bluetooth do celular" "ettings" "$(na_frente)"; foto 6-parear
   contem "    o painel sabe da troca" "trocaram a impressora" "$(c eventos | grep '^app_iniciou' | tail -1)"
-  adb shell input keyevent KEYCODE_HOME
+  adb shell input keyevent KEYCODE_HOME; adb shell wm size reset; adb shell wm density reset
 fi
 
 sleep 5; REPETIDOS=$(c ordem | tr ' ' '\n' | grep -v '^TESTE$' | sort | uniq -d | paste -sd' ')

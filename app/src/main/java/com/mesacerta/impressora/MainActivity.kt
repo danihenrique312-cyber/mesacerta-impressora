@@ -14,11 +14,13 @@ import android.os.Looper
 import android.provider.Settings
 import android.net.Uri
 import android.view.View
+import android.view.inputmethod.InputMethodManager
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.ScrollView
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
@@ -115,7 +117,10 @@ class MainActivity : AppCompatActivity() {
 
         botaoLigar.setOnClickListener { alternarServico() }
 
-        botaoTeste.setOnClickListener { VigiaServico.imprimirTeste(this) }
+        botaoTeste.setOnClickListener {
+            VigiaServico.imprimirTeste(this)
+            mostrarSituacao()
+        }
 
         findViewById<Button>(R.id.botaoParear).setOnClickListener {
             abrir(Settings.ACTION_BLUETOOTH_SETTINGS)
@@ -241,6 +246,20 @@ class MainActivity : AppCompatActivity() {
             .putString(Config.PREF_IMPRESSORA_NOME, aparelho.nome)
             .apply()
 
+    /**
+     * Sobe a tela até os botões e fecha o teclado. A situação fica logo embaixo deles, e em tela pequena
+     * só aparecia rolando: a pessoa tocava em "Imprimir um teste" e parecia que nada tinha acontecido.
+     */
+    private fun mostrarSituacao() {
+        (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager)
+            .hideSoftInputFromWindow(botaoLigar.windowToken, 0)
+        // Espera o botão de teste aparecer (ver atualizarBotao).
+        handler.postDelayed({
+            val margem = (12 * resources.displayMetrics.density).toInt()
+            findViewById<ScrollView>(R.id.rolagem).smoothScrollTo(0, botaoLigar.top - margem)
+        }, 700)
+    }
+
     private fun avisar(texto: String) = Toast.makeText(this, texto, Toast.LENGTH_LONG).show()
 
     /** Mostra no alto da tela o que falta para imprimir, com o botão que resolve. */
@@ -346,6 +365,7 @@ class MainActivity : AppCompatActivity() {
 
         Toast.makeText(this, "Sistema de impressão ligado!", Toast.LENGTH_SHORT).show()
         handler.postDelayed({ atualizarBotao() }, 500)
+        mostrarSituacao()
         if (!VigiaServico.bateriaLiberada(this)) abrirConfigBateria()
     }
 

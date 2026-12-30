@@ -48,6 +48,7 @@ class ImpressoraBluetooth(
         return try {
             Socket().also { conexao = it }.use { s ->
                 s.connect(InetSocketAddress("10.0.2.2", 9100), 5000)
+                aoTentar(0, 6)
                 for (pos in dados.indices step 256) {
                     val n = minOf(256, dados.size - pos)
                     s.getOutputStream().write(byteArrayOf((n shr 8).toByte(), n.toByte()) + dados.copyOfRange(pos, pos + n))
